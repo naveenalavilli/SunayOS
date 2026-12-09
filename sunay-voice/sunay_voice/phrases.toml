@@ -230,6 +230,56 @@ tool = "undo_last"
 text = "undo"
 tool = "undo_last"
 
+[[case]]
+text = "why did my sound stop"
+tool = "check_desktop"
+args = { area = "sound" }
+
+[[case]]
+text = "is the speaker muted"
+tool = "check_desktop"
+args = { area = "sound" }
+
+[[case]]
+text = "can you check the audio output"
+tool = "check_desktop"
+args = { area = "sound" }
+
+[[case]]
+text = "why can't I hear anything"
+tool = "check_desktop"
+args = { area = "sound" }
+
+[[case]]
+text = "is my Wi-Fi connected"
+tool = "check_desktop"
+args = { area = "wifi" }
+
+[[case]]
+text = "can you check the Wi-Fi"
+tool = "check_desktop"
+args = { area = "wifi" }
+
+[[case]]
+text = "did I lose my wireless connection"
+tool = "check_desktop"
+args = { area = "wifi" }
+
+[[case]]
+text = "how much disk space is left"
+tool = "check_desktop"
+args = { area = "storage" }
+
+[[case]]
+text = "check the space on my system drive"
+tool = "check_desktop"
+args = { area = "storage" }
+
+[[case]]
+text = "am I running out of storage"
+tool = "check_desktop"
+args = { area = "storage" }
+
 # ---------- not covered: must NOT call a tool ----------
 [[case]]
 text = "what's the weather tomorrow"

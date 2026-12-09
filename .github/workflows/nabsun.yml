@@ -1,0 +1,47 @@
+name: Build Nabsun for Sunay
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: naveenalavilli/nabsun
+          ref: 39d6db22a65cad0d1d66b1588884d632b58e2bd1
+          path: upstream-nabsun
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply Sunay integration
+        run: |
+          node desktop/prepare-nabsun.mjs upstream-nabsun
+          cp desktop/nabsun-builder.yml upstream-nabsun/sunay-builder.yml
+      - name: Build and inspect Linux package
+        working-directory: upstream-nabsun
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          npm run icon
+          npx --no-install electron-builder --linux deb --x64 --config sunay-builder.yml --publish never
+          cd release-sunay
+          for package in ./*.deb; do
+            test "$(dpkg-deb -f "$package" Package)" = nabsun
+            dpkg-deb -c "$package" > contents.txt
+            grep -F 'usr/share/applications/nabsun.desktop' contents.txt
+            sha256sum "$package" > "$package.sha256"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nabsun-linux-amd64
+          path: |
+            upstream-nabsun/release-sunay/*.deb
+            upstream-nabsun/release-sunay/*.deb.sha256
+          if-no-files-found: error

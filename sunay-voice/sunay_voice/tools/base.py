@@ -72,9 +72,11 @@ class Tool:
             spec = props[key]
             kind = spec.get("type")
             if kind == "boolean":
-                if isinstance(value, str):
-                    value = value.strip().lower() in ("true", "on", "yes", "1")
-                value = bool(value)
+                if not isinstance(value, bool):
+                    token = str(value).strip().lower()
+                    if token not in ("true", "on", "yes", "1", "false", "off", "no", "0"):
+                        raise ToolError(f"{key} should be on or off.")
+                    value = token in ("true", "on", "yes", "1")
             elif kind == "integer":
                 try:
                     value = int(float(value))

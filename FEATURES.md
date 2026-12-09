@@ -1,0 +1,35 @@
+# Sunay OS features
+
+Sunay OS is an Ubuntu-based desktop with offline voice controls and a shared local AI engine. Standard targets everyday PCs and Lite uses Xfce for older machines. Both editions use the base desktop's normal settings and applications.
+
+## Available in desktop setup
+
+| Area | Features |
+| --- | --- |
+| Voice and text | Keyboard shortcut or typed requests, automatic stop on silence, offline Whisper transcription and Piper replies. |
+| Desktop controls | Change dark mode, text size, volume and Wi-Fi state with a preview and undo. Open installed apps. Check sound output, Wi-Fi status and free disk space. |
+| Local AI | llama.cpp user service with memory-tiered Qwen 3.5 models. OpenAI-compatible and Ollama-compatible local endpoints. Pinned engine and model revisions, with checksum verification for Qwen and Whisper downloads. |
+| Privacy | Local GTK dashboard for recent microphone and assistant activity. Detailed logs are opt-in. |
+| Everyday apps | Thunderbird on Standard, Geary on Lite. Notepad Next, Firewall Settings, Git and GitHub CLI on both. |
+| Browser | Nabsun Linux packaging workflow. Setup accepts the resulting Debian package and can make Nabsun the default browser. New profiles target the shared local model. |
+| Editors | VSCodium on Standard and in the Lite developer bundle. Setup accepts Microsoft's official VS Code Debian package. |
+| Developer bundle | Wireshark, Nmap, mitmproxy, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver Community and Bruno. Standard also offers GNOME Boxes and virt-manager. |
+| MacBook Air | Setup detects MacBookAir6,1 and MacBookAir6,2 and selects fan control and the Broadcom Wi-Fi driver where applicable. FaceTime HD camera detection is included. |
+
+## Lite development ISO
+
+The amd64 image uses the Xubuntu 26.04.1 LTS installer. It carries the desktop setup, developer bundle installer, Mac hardware setup and Sunay Voice installer under `/sunay`. After the base desktop is installed, mount the media and run `bash /path/to/mounted/media/sunay/setup.sh`. Setup downloads the selected apps, dependencies and models.
+
+The ISO passed SHA-256 verification, BIOS and UEFI catalog inspection, and a dry run of the embedded setup. Live boot and installation on the reference MacBook Air still need testing. See the [ISO guide](iso/README.md).
+
+## Planned and pending
+
+- **Foundation:** FaceTime HD driver and firmware installation, in-place Ubuntu upgrades, and real-hardware verification of video, audio, Wi-Fi, Bluetooth, printing, suspend, power and accessibility with AI disabled.
+- **Voice:** “Hey Sunay,” hold-to-talk, dictation across apps, and voice-guided first-run setup and migration from Windows or macOS.
+- **Model options:** Gemma 4, LAN model sharing, and optional Claude, OpenAI, Gemini and OpenRouter access with consent and system-keyring storage.
+- **Assistant:** Screen awareness, semantic file search, inspectable on-device memory, stronger safeguards for untrusted app content, snapshots and rollback, and a start-without-AI option.
+- **Privacy:** Per-app activity attribution and cloud transfer history.
+- **App integration:** Nabsun Linux package and shared-model smoke tests, voice email reading and approved replies, Notepad AI actions, and shared-model support in the editor.
+- **Developer tools:** One-click VS Code, Claude Code and Codex CLI installs, local coding agents, HTTP Toolkit, ZAP, mise, terminal integration, PostgreSQL and Redis servers, and chezmoi.
+
+See the [product plan](docs/PLAN.md) for the full design, the [release checklist](docs/RELEASE-COVERAGE.md) for validation gaps, and the [desktop setup guide](desktop/README.md) for install options.

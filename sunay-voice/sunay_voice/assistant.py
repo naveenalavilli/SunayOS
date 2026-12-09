@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from subprocess import SubprocessError
 from typing import Any, Callable
 
 from .history import History
@@ -25,7 +26,9 @@ class Assistant:
         self.cfg = cfg
         self.tools = tools or build_tools(settings=cfg.get("tools", {}))
         self.llm = llm or LLM(cfg["llm"])
-        self.history = history or History()
+        self.history = history or History(
+            detailed_logging=cfg.get("privacy", {}).get("detailed_logging", False) is True
+        )
         self.confirm_changes = bool(cfg.get("ui", {}).get("confirm_changes", True))
 
     def handle_text(self, text: str, confirm: Confirm) -> Outcome:
@@ -51,6 +54,9 @@ class Assistant:
             plan = tool.plan(args)
         except ToolError as exc:
             return Outcome("error", str(exc))
+        except (RuntimeError, SubprocessError, OSError):
+            self.history.log("error", stage="plan", tool=decision.tool)
+            return Outcome("error", "I couldn't read the current desktop setting.")
         if plan.no_op:
             return Outcome("no_op", "Nothing to change, it's already set that way.", plan)
 
@@ -72,7 +78,7 @@ class Assistant:
         return Outcome("done", result.message, plan, can_undo=result.undo_state is not None)
 
     def undo(self) -> Outcome:
-        item = self.history.pop()
+        item = self.history.peek()
         if not item:
             return Outcome("error", "There's nothing to undo.")
         tool = self.tools.get(item["tool"])
@@ -80,7 +86,8 @@ class Assistant:
             return Outcome("error", "I can't undo that one.")
         try:
             message = tool.restore(item["undo_state"])
-        except (ToolError, RuntimeError) as exc:
+        except (RuntimeError, OSError, SubprocessError) as exc:
             return Outcome("error", f"Undo didn't work: {exc}")
+        self.history.pop()
         self.history.log("undone", tool=item["tool"], preview=item["summary"])
         return Outcome("undone", message)

@@ -59,16 +59,23 @@ def cmd_listen(cfg, args) -> int:
     from .stt import Transcriber
     from .tts import Speaker
 
+    assistant = Assistant(cfg)
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "speech.wav"
         print("Listening… (stops when you stop talking)")
-        if not Recorder(cfg["audio"]).record(wav):
+        recorder = Recorder(cfg["audio"])
+        assistant.history.log("microphone_started")
+        try:
+            heard = recorder.record(wav)
+        finally:
+            assistant.history.log("microphone_stopped")
+        if not heard:
             print("I didn't hear anything. Check the microphone, or lower [audio] silence_threshold.")
             return 1
         started = time.monotonic()
         text = Transcriber(cfg["stt"]).transcribe(wav)
         print(f"Heard: {text!r}  ({time.monotonic() - started:.1f} s)")
-    outcome = Assistant(cfg).handle_text(text, _terminal_confirm)
+    outcome = assistant.handle_text(text, _terminal_confirm)
     _print_outcome(outcome)
     Speaker(cfg["tts"]).say(outcome.message, wait=True)
     return 0
@@ -81,7 +88,7 @@ def cmd_client(command: str) -> int:
         print(send(command))
         return 0
     except OSError:
-        print("The Sunay assistant isn't running. Start it with: systemctl --user start sunay-voice")
+        print("The Sunay assistant isn't running. Start it with: sunay-voice daemon")
         return 1
 
 
@@ -98,7 +105,8 @@ def cmd_history(cfg, args) -> int:
 
     hist = History()
     if args.log:
-        print(hist.log_file.read_text() if hist.log_file.exists() else "No actions yet.")
+        print(hist.log_file.read_text(encoding="utf-8", errors="replace")
+              if hist.log_file.exists() else "No actions yet.")
         return 0
     items = hist.items()
     if not items:
@@ -167,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("undo", help="undo the last change")
     p = sub.add_parser("history", help="show what can be undone")
     p.add_argument("--log", action="store_true", help="show the full action log")
+    sub.add_parser("privacy", help="open the local privacy dashboard")
     p = sub.add_parser("try", help="type requests in the terminal (no window, no microphone)")
     p.add_argument("text", nargs="*")
     p.add_argument("--speak", action="store_true", help="also speak the answer with Piper")
@@ -198,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_undo(cfg, args)
     if args.cmd == "history":
         return cmd_history(cfg, args)
+    if args.cmd == "privacy":
+        from .privacy import show_dashboard
+        return show_dashboard(cfg)
     if args.cmd == "try":
         return cmd_try(cfg, args)
     if args.cmd == "listen":
@@ -216,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
         print(install_shortcut(args.binding or cfg["ui"]["shortcut"]))
         return 0
     if args.cmd == "config":
+        if cfg["llm"].get("api_key"):
+            cfg["llm"]["api_key"] = "[redacted]"
         print(json.dumps(cfg, indent=2))
         return 0
     return 2

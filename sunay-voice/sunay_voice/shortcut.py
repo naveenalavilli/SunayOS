@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import ast
-import shutil
+import shlex
+import sys
 
 from .system import System
 
@@ -12,8 +13,7 @@ GNOME_SCHEMA = "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:"
 
 
 def talk_command() -> str:
-    exe = shutil.which("sunay-voice") or "sunay-voice"
-    return f"{exe} talk"
+    return shlex.join([sys.executable, "-m", "sunay_voice", "talk"])
 
 
 def install_shortcut(binding: str, system: System | None = None) -> str:

@@ -44,6 +44,20 @@ def test_saying_no_changes_nothing(tmp_path):
     assert History(tmp_path).items() == []
 
 
+def test_default_audit_log_omits_request_content(tmp_path):
+    _, assistant = make(tmp_path, Decision(None, {}, reply="Okay."))
+    assistant.handle_text("private request", confirm=lambda plan: False)
+    log = (tmp_path / "actions.log").read_text()
+    assert '"event": "heard"' in log
+    assert "private request" not in log
+
+
+def test_detailed_logging_is_opt_in(tmp_path):
+    history = History(tmp_path, detailed_logging=True)
+    history.log("heard", text="diagnostic transcript")
+    assert "diagnostic transcript" in history.log_file.read_text()
+
+
 def test_open_app_does_not_ask(tmp_path):
     s, a = make(tmp_path, Decision("open_app", {"name": "zzz-no-such-app"}))
     out = a.handle_text("open zzz", confirm=lambda plan: (_ for _ in ()).throw(AssertionError("asked")))
@@ -53,6 +67,19 @@ def test_open_app_does_not_ask(tmp_path):
 def test_reply_without_tool(tmp_path):
     _, a = make(tmp_path, Decision(None, {}, reply="I can help with dark mode, text size, volume, Wi-Fi and apps."))
     assert a.handle_text("tell me a joke", confirm=lambda p: True).kind == "reply"
+
+
+def test_sound_diagnostics_do_not_ask_or_create_undo(tmp_path):
+    _, assistant = make(tmp_path, Decision("check_desktop", {"area": "sound"}))
+
+    def unexpected_confirmation(plan):
+        raise AssertionError("Read-only diagnostics requested confirmation")
+
+    result = assistant.handle_text("why did my sound stop?", confirm=unexpected_confirmation)
+    assert result.kind == "done"
+    assert "default speakers" in result.message
+    assert not result.can_undo
+    assert History(tmp_path).items() == []
 
 
 def test_model_down(tmp_path):
@@ -68,6 +95,24 @@ def test_already_set_is_no_op(tmp_path):
 def test_nothing_to_undo(tmp_path):
     _, a = make(tmp_path)
     assert a.undo().kind == "error"
+
+
+def test_failed_restore_keeps_undo_entry(tmp_path, monkeypatch):
+    _, assistant = make(tmp_path)
+    assistant.history.push("set_wifi", "Turn off Wi-Fi", {"enabled": True})
+
+    def fail(_state):
+        raise OSError("Wi-Fi unavailable")
+
+    monkeypatch.setattr(assistant.tools["set_wifi"], "restore", fail)
+    assert assistant.undo().kind == "error"
+    assert assistant.history.peek()["tool"] == "set_wifi"
+
+
+def test_unrecognized_boolean_never_reaches_confirmation(tmp_path):
+    system, assistant = make(tmp_path, Decision("set_wifi", {"enabled": "enable"}))
+    assert assistant.handle_text("enable Wi-Fi", confirm=lambda _: True).kind == "error"
+    assert system.wifi is True
 
 
 def test_parse_proper_tool_call():

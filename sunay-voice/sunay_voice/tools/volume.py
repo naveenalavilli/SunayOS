@@ -28,16 +28,20 @@ class Volume(Tool):
             return "pactl"
         raise ToolError("I can't find a sound control tool (wpctl or pactl).")
 
-    def _read(self) -> dict[str, Any]:
+    def read_status(self) -> dict[str, Any]:
         if self._backend() == "wpctl":
             out = self.sys.run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
             match = re.search(r"([\d.]+)", out)
-            level = round(float(match.group(1)) * 100) if match else 50
+            if not match:
+                raise ToolError("I couldn't read the default sound output.")
+            level = round(float(match.group(1)) * 100)
             return {"percent": level, "muted": "MUTED" in out}
         vol = self.sys.run(["pactl", "get-sink-volume", "@DEFAULT_SINK@"])
         match = re.search(r"(\d+)%", vol)
         mute = self.sys.run(["pactl", "get-sink-mute", "@DEFAULT_SINK@"])
-        return {"percent": int(match.group(1)) if match else 50, "muted": "yes" in mute}
+        if not match:
+            raise ToolError("I couldn't read the default sound output.")
+        return {"percent": int(match.group(1)), "muted": "yes" in mute}
 
     def _write(self, percent: int, muted: bool) -> None:
         percent = max(0, min(100, percent))
@@ -64,7 +68,7 @@ class Volume(Tool):
         return {"percent": args["percent"], "muted": False}
 
     def plan(self, args: dict[str, Any]) -> Plan:
-        cur = self._read()
+        cur = self.read_status()
         tgt = self._target(args, cur)
         if tgt["muted"] and not cur["muted"]:
             preview = "Mute the sound"
@@ -75,7 +79,7 @@ class Volume(Tool):
         return Plan(self.name, {**args, "_target": tgt}, preview, no_op=tgt == cur)
 
     def apply(self, plan: Plan) -> Result:
-        before = self._read()
+        before = self.read_status()
         tgt = plan.args["_target"]
         self._write(tgt["percent"], tgt["muted"])
         msg = "Sound is muted." if tgt["muted"] else f"Volume is {tgt['percent']}%."

@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
@@ -50,7 +49,7 @@ class Transcriber:
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.loads(resp.read()).get("text", "")
-        except (urllib.error.URLError, json.JSONDecodeError) as exc:
+        except (OSError, json.JSONDecodeError) as exc:
             raise STTError(f"Speech recognition is not answering at {self.server_url} ({exc}).") from exc
 
     def _cli(self, wav: Path) -> str:

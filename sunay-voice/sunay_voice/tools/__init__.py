@@ -6,12 +6,13 @@ from typing import Any
 from ..system import System
 from .base import Plan, Result, Tool, ToolError
 from .dark_mode import DarkMode
+from .diagnostics import Diagnostics
 from .open_app import OpenApp
 from .text_size import TextSize
 from .volume import Volume
 from .wifi import WiFi
 
-TOOL_CLASSES = [DarkMode, TextSize, Volume, WiFi, OpenApp]
+TOOL_CLASSES = [DarkMode, TextSize, Volume, WiFi, OpenApp, Diagnostics]
 
 # A pseudo-tool so "undo that" works by voice too. The pipeline handles it itself.
 UNDO_SCHEMA = {

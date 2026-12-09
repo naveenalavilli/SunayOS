@@ -1,0 +1,29 @@
+name: Sunay ISO assembly
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  assembly:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ISO tools
+        run: sudo apt-get update && sudo apt-get install -y xorriso
+      - name: Assemble both edition profiles from a small El Torito fixture
+        run: |
+          bash -n iso/build.sh
+          bash -n iso/setup.sh
+          mkdir -p "$RUNNER_TEMP/iso-fixture"
+          dd if=/dev/zero of="$RUNNER_TEMP/iso-fixture/boot.img" bs=2048 count=1
+          base="$RUNNER_TEMP/base.iso"
+          xorriso -as mkisofs -o "$base" -b boot.img -no-emul-boot -boot-load-size 4 "$RUNNER_TEMP/iso-fixture"
+          digest=$(sha256sum < "$base")
+          for profile in standard lite; do
+            bash iso/build.sh "$profile" "$base" "${digest%% *}" "$RUNNER_TEMP/$profile.iso"
+            (cd "$RUNNER_TEMP" && sha256sum --check "$profile.iso.sha256")
+          done

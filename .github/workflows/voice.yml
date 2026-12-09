@@ -1,0 +1,31 @@
+name: Sunay voice
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  prototype:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: sunay-voice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check installer syntax
+        run: bash -n scripts/install.sh
+      - name: Build and install the assistant wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m pip install dist/*.whl pytest
+      - name: Check the installed command
+        working-directory: ${{ runner.temp }}
+        run: sunay-voice --help
+      - name: Run prototype tests
+        run: python -m pytest -q

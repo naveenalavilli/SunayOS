@@ -12,11 +12,12 @@ MAX_UNDO = 20
 
 
 class History:
-    def __init__(self, folder: Path | None = None):
+    def __init__(self, folder: Path | None = None, *, detailed_logging: bool = False):
         self.folder = folder or state_home()
         self.folder.mkdir(parents=True, exist_ok=True)
         self.undo_file = self.folder / "undo.json"
         self.log_file = self.folder / "actions.log"
+        self.detailed_logging = detailed_logging
 
     def _load(self) -> list[dict[str, Any]]:
         try:
@@ -50,6 +51,8 @@ class History:
         return self._load()
 
     def log(self, event: str, **fields: Any) -> None:
+        if not self.detailed_logging:
+            fields = {key: value for key, value in fields.items() if key in {"tool", "stage"}}
         line = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "event": event, **fields}
-        with self.log_file.open("a") as fh:
+        with self.log_file.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(line, ensure_ascii=False) + "\n")

@@ -1,0 +1,15 @@
+# Sunay OS release coverage
+
+Use the product plan and the user's feature list as release scope. An install path or source build still needs validation on the target desktop before release.
+
+| Area | Available in the repository | Open before completion |
+| --- | --- | --- |
+| Foundation | Standard and Lite setup for Ubuntu and Xubuntu. MacBook Air detection and Wi-Fi and fan package selection. | Validate on the 2013 MacBook Air and complete FaceTime HD. Verify video, audio, Wi-Fi, Bluetooth, printing, suspend, power, and accessibility with AI disabled. Verify normal controls for each AI feature and in-place Ubuntu upgrades. |
+| Voice | Keyboard shortcut, silence stop, offline Whisper and Piper pipeline, and 70 model-routing evaluation cases. | Wake word, true hold-to-talk, dictation across the desktop, real voice and latency tests for both editions, and confirmation-card focus on GNOME Wayland. |
+| Shared AI | llama.cpp user service, hardware-tiered Qwen 3.5 installer, OpenAI-compatible inference and Ollama-compatible gateway. Engine and model revisions are pinned, and Qwen and Whisper downloads are verified against SHA-256 digests. | Full installation test on Ubuntu and Xubuntu, Gemma 4 selection, Claude/OpenAI/Gemini/OpenRouter routing and consent, system-keyring accounts UI, LAN model setup, and app-by-app shared inference validation. |
+| Assistant and safety | Setting previews and undo, app launching, basic read-only diagnostics, metadata activity log, local privacy window. | Full action policy for browser, file and email content, snapshots and rollback, start without AI, inspectable local memory, screen awareness, semantic file search, cloud transfer and app attribution, and voice-guided setup and migration. |
+| Desktop apps | Nabsun package workflow and install hook, Thunderbird or Geary, Notepad Next, Firewall Settings, Git and GitHub CLI. | Produce and smoke-test the Linux Nabsun package and shared model. Implement voice reading and approved replies in email. Validate app launches in both editions. |
+| Editor and coding | VSCodium selection and official VS Code local package installer. | One-click VS Code, Claude Code and Codex installs, editor connection to shared inference, and local coding-agent integration. |
+| Developer and security | Wireshark, mitmproxy, Nmap, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver, Bruno, and Standard VM tools. | HTTP Toolkit, ZAP, mise, PostgreSQL and Redis servers, chezmoi, terminal integration, and package and launch checks. |
+
+The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot catalog, and embedded setup dry run have been verified. Boot and installation testing, the Standard ISO, and release images remain pending.

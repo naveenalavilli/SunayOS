@@ -1,0 +1,29 @@
+appId: com.nabsun.app
+productName: Nabsun
+publish: null
+directories:
+  output: release-sunay
+  buildResources: build
+files:
+  - dist/**/*
+  - '!dist/test/**/*'
+  - package.json
+  - LICENSE
+  - THIRD-PARTY-NOTICES.md
+  - PRIVACY.md
+  - '!node_modules/**/*'
+asarUnpack:
+  - dist/main/office-worker.js
+  - dist/main/plugin-worker.js
+  - dist/bin/**
+  - dist/main/file-parser.js
+  - dist/pdf/**
+linux:
+  target: [deb]
+  icon: build/icon.png
+  category: Network
+  executableName: nabsun
+  maintainer: Sunay OS contributors <naveenalavilli@users.noreply.github.com>
+  desktop:
+    entry:
+      MimeType: 'text/html;x-scheme-handler/http;x-scheme-handler/https;'

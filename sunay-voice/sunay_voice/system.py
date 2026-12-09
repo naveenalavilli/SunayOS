@@ -16,7 +16,8 @@ class System:
 
     def run(self, argv: Sequence[str], check: bool = True) -> str:
         try:
-            proc = subprocess.run(list(argv), capture_output=True, text=True, timeout=15)
+            proc = subprocess.run(list(argv), capture_output=True, text=True, timeout=15,
+                                  env={**os.environ, "LC_ALL": "C"})
         except FileNotFoundError as exc:
             raise CommandError(f"{argv[0]} is not installed") from exc
         if check and proc.returncode != 0:

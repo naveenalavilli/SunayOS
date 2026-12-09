@@ -96,6 +96,8 @@ class OpenApp(Tool):
         return self._apps
 
     def plan(self, args: dict[str, Any]) -> Plan:
+        if not args["name"].strip():
+            raise ToolError("Which app would you like to open?")
         app = find_app(args["name"], self.apps())
         if not app:
             raise ToolError(f"I couldn't find an app called {args['name']}.")

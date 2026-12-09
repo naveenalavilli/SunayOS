@@ -10,11 +10,9 @@ Sunay OS is a voice-first, AI-native edition of Ubuntu 26.04 LTS for everyday, n
 
 ## Open questions for Naveen
 
-- [ ] Which languages must voice support first (English only, or others from day one)?
-- [ ] Should v1 include an optional cloud model, or stay fully local?
-- [ ] Is Ubuntu (with snaps) fine, or should we base it on Debian 13 instead?
-- [ ] What are the specs of the newer computer you will build on (RAM, CPU, any GPU)?
-- [ ] Is this a solo project for now, and how many hours a week can go into it?
+- [-] Which languages must voice support first : English only
+- [-] Should v1 include an optional cloud model, or stay fully local?
+- [-] Is Ubuntu (with snaps) fine- yes
 
 ## Who it is for and what "AI-native" means
 
@@ -211,7 +209,7 @@ The model never runs raw shell commands in v1. It can only call tools we wrote, 
 
 Other safety rules: the service runs as the user, not root; it is confined with AppArmor; it keeps a readable log of every action; and nothing goes to a cloud model unless the user has turned cloud on. A setting turns all AI features off.
 
-Suggested languages: Python for the service and tools (fast to build, good AI libraries), GTK 4 / libadwaita for the assistant window (fits both desktops), and D-Bus for talking to the desktop.
+Use Python for the service and tools, GTK 3 for the assistant window on both editions, and D-Bus for talking to the desktop.
 
 ## Built-in inference engine
 

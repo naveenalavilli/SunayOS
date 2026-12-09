@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sunay OS is an Ubuntu-based desktop with offline voice controls and shared local AI. Explore the Standard and Lite editions.">
+  <meta name="theme-color" content="#10151c">
+  <title>Sunay OS — A desktop you can talk to</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a class="brand" href="./"><span class="sun" aria-hidden="true"></span>Sunay OS</a>
+    <nav aria-label="Main navigation">
+      <a href="#experience">Experience</a>
+      <a href="#editions">Editions</a>
+      <a class="source" href="https://github.com/naveenalavilli/SunayOS">GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="label"><span class="status"></span> In development</p>
+        <h1 id="title">A desktop you<br>can <em>talk to.</em></h1>
+        <p class="intro">Sunay OS brings offline voice controls and a shared local AI to a familiar Ubuntu desktop.</p>
+        <div class="actions">
+          <a class="button primary" href="#get-started">Explore the preview</a>
+          <a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/blob/main/FEATURES.md">See all features</a>
+        </div>
+      </div>
+      <figure class="demo">
+        <div class="desktop">
+          <div class="desktop-bar"><span>Sunay</span><span>09:41</span><span aria-hidden="true">◉ &nbsp; ▰</span></div>
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="card">
+            <p class="card-label"><span class="sun"></span> Sunay Assistant</p>
+            <p class="request">“Make the text bigger.”</p>
+            <p class="change">Change text size from 100% to 125%?</p>
+            <div class="demo-actions" aria-hidden="true"><span>No</span><span>Yes, apply</span></div>
+          </div>
+        </div>
+        <figcaption>Illustration of a setting change preview</figcaption>
+      </figure>
+    </section>
+    <section class="experience" id="experience">
+      <div class="wrap">
+        <h2>Everyday control, in your own words.</h2>
+        <div class="features">
+          <article><span class="glyph" aria-hidden="true">✦</span><h3>Speak or type</h3><p>Open an app, adjust the volume, or check your Wi-Fi. Listening stops when you go quiet.</p></article>
+          <article><span class="glyph" aria-hidden="true">◎</span><h3>Run AI locally</h3><p>Whisper, Piper and a memory-sized Qwen model run on your computer after setup.</p></article>
+          <article><span class="glyph" aria-hidden="true">↶</span><h3>Preview and undo</h3><p>See proposed settings changes before applying them. Reverse a change from the assistant when you need to.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="wrap editions" id="editions">
+      <header><h2>Choose your desktop.</h2><p>Two editions with the same local voice assistant.</p></header>
+      <div class="edition-grid">
+        <article class="edition"><p class="label">Ubuntu desktop</p><h3>Standard</h3><p>For everyday PCs and development work. Desktop setup includes Thunderbird and VSCodium.</p><a href="https://github.com/naveenalavilli/SunayOS/tree/main/desktop">Standard setup</a></article>
+        <article class="edition lite"><p class="label">Xubuntu desktop</p><h3>Lite</h3><p>An Xfce edition for older machines, with Geary and a smaller default model. A development ISO has been built for amd64.</p><a href="#get-started">Lite preview details</a></article>
+      </div>
+    </section>
+    <section class="wrap" id="get-started">
+      <div class="start">
+        <div><h2>Try Sunay OS.</h2><p>Run desktop setup on Ubuntu or Xubuntu, or build the Lite development media from source. The Lite image has passed checksum and boot-catalog checks. Live boot and hardware testing are pending.</p></div>
+        <div class="actions"><a class="button primary" href="https://github.com/naveenalavilli/SunayOS/tree/main/desktop">Open setup guide</a><a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/tree/main/iso">Build the ISO</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="./"><span class="sun" aria-hidden="true"></span>Sunay OS</a><a href="https://github.com/naveenalavilli/SunayOS/blob/main/docs/PLAN.md">Roadmap</a><a href="https://github.com/naveenalavilli/SunayOS">Source on GitHub</a></footer>
+</body>
+</html>

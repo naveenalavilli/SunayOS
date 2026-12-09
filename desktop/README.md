@@ -1,0 +1,27 @@
+# Sunay desktop apps
+
+From the repository root, run the desktop setup on an installed Ubuntu or Xubuntu system.
+
+```sh
+bash desktop/setup.sh standard --plan
+bash desktop/setup.sh standard --developer
+bash desktop/setup.sh lite --without-voice
+```
+
+Setup installs the selected desktop apps, then installs the local voice assistant unless you pass `--without-voice`. It accepts the same developer and local package options as the apps installer. Use `--plan` to preview the selection before installing.
+
+Setup detects the MacBook Air 6,1 and 6,2 models and selects `mbpfan`. If the BCM4360 Wi-Fi device is present, setup also selects Broadcom STA DKMS and headers for the running kernel. Use Ethernet or USB tethering if Wi-Fi is unavailable before setup. FaceTime HD detection is present and its driver and firmware installation is pending. This profile still needs testing on the reference MacBook Air.
+
+Use the desktop bundle on Ubuntu or Xubuntu independently of Sunay Voice.
+
+```sh
+bash desktop/install-apps.sh standard --plan
+bash desktop/install-apps.sh standard --developer
+bash desktop/install-apps.sh lite
+```
+
+Both editions use Ubuntu packages for Git, GitHub CLI and the firewall settings app, and Flathub for Notepad Next. Standard adds Thunderbird and VSCodium. Lite adds Geary and includes VSCodium when the developer bundle is selected.
+
+The developer bundle adds Wireshark, Nmap, mitmproxy, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis command-line clients, Bruno, and DBeaver Community. Standard also adds GNOME Boxes and virt-manager. Database servers are still pending. New Wireshark installs keep capture restricted to administrators.
+
+Pass `--vscode-deb /path/to/code.deb` to install the official Microsoft VS Code package downloaded from Microsoft. The **Build Nabsun for Sunay** workflow builds an amd64 Debian package from a pinned Nabsun revision. Pass that artifact to setup with `--nabsun-deb /path/to/nabsun.deb` to install it and set it as the current user's default browser. The build uses the Sunay Ollama-compatible endpoint at `http://127.0.0.1:11434` and defaults to Qwen 3.5 for new profiles. Existing Nabsun profiles keep their saved settings.

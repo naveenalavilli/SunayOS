@@ -40,6 +40,10 @@ confirm_changes = true        # show Yes / No before any change (plan: "Change" 
 done_hide_after_s = 8         # how long the "Done, Undo?" card stays up
 shortcut = "<Primary><Alt>v"  # GUESS: Ctrl+Alt+V. Press to talk; it stops by itself when you stop speaking.
 
+[privacy]
+# Keep only event types, timestamps, tool names and error stages in the action log by default.
+detailed_logging = false
+
 [tools]
 # Steps used by "bigger" / "smaller" text requests
 text_scale_step = 0.25

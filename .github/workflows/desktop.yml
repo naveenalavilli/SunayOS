@@ -1,0 +1,41 @@
+name: Sunay desktop setup
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-plans:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check desktop setup commands
+        run: |
+          bash -n desktop/install-apps.sh
+          bash -n desktop/mac-support.sh
+          bash -n desktop/setup.sh
+          standard=$(bash desktop/setup.sh standard --plan)
+          lite=$(bash desktop/setup.sh lite --without-voice --plan)
+          developer=$(bash desktop/setup.sh lite --developer --plan)
+          standard_developer=$(bash desktop/setup.sh standard --developer --plan)
+          grep -Fq thunderbird <<< "$standard"
+          grep -Fq com.vscodium.codium <<< "$standard"
+          grep -Fq 'Voice: Sunay Voice (standard)' <<< "$standard"
+          grep -Fq geary <<< "$lite"
+          grep -Fq 'Voice: skipped' <<< "$lite"
+          if grep -Eq 'com\.vscodium\.codium|wireshark|thunderbird' <<< "$lite"; then
+            exit 1
+          fi
+          grep -Fq wireshark <<< "$developer"
+          grep -Fq com.usebruno.Bruno <<< "$developer"
+          grep -Fq io.dbeaver.DBeaverCommunity <<< "$developer"
+          grep -Fq com.vscodium.codium <<< "$developer"
+          grep -Fq 'Voice: Sunay Voice (lite)' <<< "$developer"
+          grep -Fq gnome-boxes <<< "$standard_developer"
+          grep -Fq virt-manager <<< "$standard_developer"
+          if grep -Eq 'gnome-boxes|virt-manager' <<< "$developer"; then
+            exit 1
+          fi

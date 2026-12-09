@@ -72,9 +72,11 @@ class Daemon:
                 self.recording = True
                 self.card.show_status("Listening…", listening=True)
                 try:
+                    self.assistant.history.log("microphone_started")
                     heard_something = self.recorder.record(wav, on_level=self.card.show_level)
                 finally:
                     self.recording = False
+                    self.assistant.history.log("microphone_stopped")
                 if not heard_something:
                     self.card.show_result("I didn't hear anything.", False, 3)
                     return
@@ -86,12 +88,20 @@ class Daemon:
                     self.card.show_result("Speech recognition isn't running.", False, self.hide_after)
                     return
             self._act(text)
+        except Exception:
+            self._show_worker_error()
         finally:
             self.busy.release()
 
     def _act_locked(self, text: str) -> None:
         with self.busy:
-            self._act(text)
+            try:
+                self._act(text)
+            except Exception:
+                self._show_worker_error()
+
+    def _show_worker_error(self) -> None:
+        self.card.show_result("Sunay couldn't finish that request. Please try again.", False, self.hide_after)
 
     def _act(self, text: str) -> None:
         if not text:
@@ -105,9 +115,12 @@ class Daemon:
 
     def _undo(self) -> None:
         with self.busy:
-            outcome = self.assistant.undo()
-            self.card.show_result(outcome.message, False, self.hide_after)
-            self.speaker.say(outcome.message)
+            try:
+                outcome = self.assistant.undo()
+                self.card.show_result(outcome.message, False, self.hide_after)
+                self.speaker.say(outcome.message)
+            except Exception:
+                self._show_worker_error()
 
     # ---------- socket ----------
     def _serve(self) -> None:
@@ -146,8 +159,14 @@ class Daemon:
         return "unknown command"
 
     def run(self) -> None:
+        import fcntl
         from gi.repository import Gtk
 
-        threading.Thread(target=self._serve, daemon=True).start()
-        self.card.hide()
-        Gtk.main()
+        with socket_path().with_suffix(".lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return
+            threading.Thread(target=self._serve, daemon=True).start()
+            self.card.hide()
+            Gtk.main()

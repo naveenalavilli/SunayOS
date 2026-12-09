@@ -35,10 +35,13 @@ fi
 # Model choice from the plan: Qwen 3.5 0.8B on 4 GB, 2B on 8 GB, 4B on 16 GB+. (Quant Q4_K_M is a GUESS.)
 if [[ "$PROFILE" == lite ]]; then
   LLM_REPO="unsloth/Qwen3.5-0.8B-GGUF"; LLM_CTX=2048; STT_THREADS=2
+  LLM_REV=6ab461498e2023f6e3c1baea90a8f0fe38ab64d0
 elif (( RAM_GB < 14 )); then
   LLM_REPO="unsloth/Qwen3.5-2B-GGUF"; LLM_CTX=4096; STT_THREADS=4
+  LLM_REV=f6d5376be1edb4d416d56da11e5397a961aca8ae
 else
   LLM_REPO="unsloth/Qwen3.5-4B-GGUF"; LLM_CTX=4096; STT_THREADS=4
+  LLM_REV=e87f176479d0855a907a41277aca2f8ee7a09523
 fi
 LLM_QUANT="${SUNAY_LLM_QUANT:-Q4_K_M}"
 WHISPER_MODEL="${SUNAY_WHISPER_MODEL:-base.en}"   # GUESS for both profiles; tiny.en is faster, less accurate
@@ -54,21 +57,27 @@ if (( DO_APT )); then
 fi
 
 # ---------- engines ----------
-build() {  # build <name> <git url> <targets...>
-  local name="$1" url="$2"; shift 2
-  if [[ -d "$SRC/$name/.git" ]]; then git -C "$SRC/$name" pull --ff-only
-  else git clone --depth 1 "$url" "$SRC/$name"; fi
+build() {  # build <name> <git url> <revision> <targets...>
+  local name="$1" url="$2" revision="$3"; shift 3
+  local checkout="$SRC/$name-$revision"
+  if [[ ! -d "$checkout/.git" ]]; then git init -q "$checkout"; fi
+  if [[ "$(git -C "$checkout" rev-parse --verify HEAD 2>/dev/null || true)" != "$revision" ]]; then
+    git -C "$checkout" fetch --depth 1 "$url" "$revision"
+    git -C "$checkout" checkout --detach "$revision"
+  fi
   # Static binaries, tuned for this CPU (GGML_NATIVE). Build on each machine; don't copy between them.
-  cmake -S "$SRC/$name" -B "$SRC/$name/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+  cmake -S "$checkout" -B "$checkout/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
         -DGGML_NATIVE=ON "${CMAKE_EXTRA[@]}"
-  cmake --build "$SRC/$name/build" --config Release -j "$(nproc)" --target "$@"
-  for t in "$@"; do install -m 755 "$SRC/$name/build/bin/$t" "$BIN/$t"; done
+  cmake --build "$checkout/build" --config Release -j "$(nproc)" --target "$@"
+  for t in "$@"; do install -m 755 "$checkout/build/bin/$t" "$BIN/$t"; done
 }
 if (( DO_BUILD )); then
   say "Building llama.cpp (local model engine). On a 2013 MacBook Air this takes a while."
-  CMAKE_EXTRA=(-DLLAMA_BUILD_TESTS=OFF) build llama.cpp https://github.com/ggml-org/llama.cpp llama-server
+  CMAKE_EXTRA=(-DLLAMA_BUILD_TESTS=OFF)
+  build llama.cpp https://github.com/ggml-org/llama.cpp 279ba5e94eafd82b0ef120dcfae8ba09af4ddc12 llama-server
   say "Building whisper.cpp (speech recognition)"
-  CMAKE_EXTRA=() build whisper.cpp https://github.com/ggml-org/whisper.cpp whisper-cli whisper-server
+  CMAKE_EXTRA=()
+  build whisper.cpp https://github.com/ggml-org/whisper.cpp 45acbbae461c975622bdb6093176b6ddabd1b9ff whisper-cli whisper-server
 fi
 
 # ---------- assistant ----------
@@ -80,21 +89,54 @@ mkdir -p "$HOME/.local/bin"
 ln -sf "$DATA/venv/bin/sunay-voice" "$HOME/.local/bin/sunay-voice"
 
 # ---------- models ----------
-if (( DO_MODELS )); then
-  say "Downloading speech model ggml-$WHISPER_MODEL.bin"
-  [[ -f "$MODELS/ggml-$WHISPER_MODEL.bin" ]] || curl -fL --progress-bar -o "$MODELS/ggml-$WHISPER_MODEL.bin" \
-    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$WHISPER_MODEL.bin"
+download_model() {
+  local dest=$1 url=$2 digest=$3 partial
+  if [[ -f "$dest" ]] && printf '%s  %s\n' "$digest" "$dest" | sha256sum --check --status; then
+    return 0
+  fi
+  partial=$(mktemp -- "$dest.part.XXXXXXXX")
+  if curl -fL --progress-bar -o "$partial" "$url" &&
+     printf '%s  %s\n' "$digest" "$partial" | sha256sum --check --status &&
+     mv -f -- "$partial" "$dest"; then
+    return 0
+  fi
+  rm -f -- "$partial"
+  echo "Could not download or verify $dest" >&2
+  return 1
+}
 
-  say "Finding the $LLM_QUANT file in $LLM_REPO"
-  LLM_FILE=$(curl -fsSL "https://huggingface.co/api/models/$LLM_REPO" | python3 -c '
+model_file() {
+  local repo=$1 revision=$2 wanted=$3
+  curl -fsSL "https://huggingface.co/api/models/$repo/revision/$revision?blobs=true" |
+    python3 -c '
 import json, sys
-quant = sys.argv[1].lower()
-files = [s["rfilename"] for s in json.load(sys.stdin)["siblings"]]
-hits = [f for f in files if f.lower().endswith(".gguf") and quant in f.lower() and "mmproj" not in f.lower()]
-print(sorted(hits, key=len)[0] if hits else "")' "$LLM_QUANT")
-  if [[ -z "$LLM_FILE" ]]; then echo "No $LLM_QUANT GGUF found in $LLM_REPO"; exit 1; fi
-  [[ -f "$MODELS/$LLM_FILE" ]] || curl -fL --progress-bar -o "$MODELS/$LLM_FILE" \
-    "https://huggingface.co/$LLM_REPO/resolve/main/$LLM_FILE"
+name = sys.argv[1]
+for item in json.load(sys.stdin)["siblings"]:
+    if item["rfilename"].casefold() == name.casefold():
+        digest = item.get("lfs", {}).get("sha256", "")
+        if len(digest) == 64 and all(c in "0123456789abcdef" for c in digest):
+            print(digest)
+            break
+else:
+    sys.exit(f"No checksum found for {name} at the pinned model revision.")
+' "$wanted"
+}
+
+if (( DO_MODELS )); then
+  WHISPER_REPO=ggerganov/whisper.cpp
+  WHISPER_REV=5359861c739e955e79d9a303bcbc70fb988958b1
+  WHISPER_FILE="ggml-$WHISPER_MODEL.bin"
+  say "Checking speech model $WHISPER_FILE"
+  WHISPER_SHA=$(model_file "$WHISPER_REPO" "$WHISPER_REV" "$WHISPER_FILE")
+  download_model "$MODELS/$WHISPER_FILE" \
+    "https://huggingface.co/$WHISPER_REPO/resolve/$WHISPER_REV/$WHISPER_FILE" "$WHISPER_SHA"
+
+  LLM_FILE="${LLM_REPO##*/}"
+  LLM_FILE="${LLM_FILE%-GGUF}-$LLM_QUANT.gguf"
+  say "Checking language model $LLM_FILE"
+  LLM_SHA=$(model_file "$LLM_REPO" "$LLM_REV" "$LLM_FILE")
+  download_model "$MODELS/$LLM_FILE" \
+    "https://huggingface.co/$LLM_REPO/resolve/$LLM_REV/$LLM_FILE" "$LLM_SHA"
   ln -sf "$MODELS/$LLM_FILE" "$MODELS/llm.gguf"
 
   say "Downloading the Piper voice"
@@ -126,8 +168,11 @@ cp "$HERE"/services/sunay-{llm,stt,gateway}.service "${XDG_CONFIG_HOME:-$HOME/.c
 cp "$HERE/services/sunay-voice.desktop" "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/"
 if systemctl --user show-environment >/dev/null 2>&1; then
   systemctl --user daemon-reload
-  systemctl --user enable --now sunay-llm sunay-stt
-  if ss -ltn 2>/dev/null | grep -q ':11434 '; then
+  systemctl --user enable sunay-llm sunay-stt
+  systemctl --user restart sunay-llm sunay-stt
+  if systemctl --user is-active --quiet sunay-gateway; then
+    systemctl --user restart sunay-gateway
+  elif ss -ltn 2>/dev/null | grep -q ':11434 '; then
     echo "Port 11434 is taken (Ollama installed?), so the Ollama-compatible gateway stays off."
   else
     systemctl --user enable --now sunay-gateway
@@ -141,5 +186,5 @@ if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
   nohup "$DATA/venv/bin/sunay-voice" daemon >/dev/null 2>&1 &
 fi
 
-say "Done. Check everything with: sunay-voice doctor"
+say "Done. Check everything with: $(printf '%q' "$DATA/venv/bin/sunay-voice") doctor"
 echo "Then press Ctrl+Alt+V and say: turn on dark mode"
