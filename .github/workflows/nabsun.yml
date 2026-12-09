@@ -38,6 +38,24 @@ jobs:
             grep -F 'usr/share/applications/nabsun.desktop' contents.txt
             sha256sum "$package" > "$package.sha256"
           done
+      - name: Smoke-test Debian installation and browser registration
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils xdg-utils
+          package=(upstream-nabsun/release-sunay/*.deb)
+          test "${#package[@]}" = 1
+          sudo apt-get install -y "$PWD/${package[0]}"
+          test "$(dpkg-query -W -f='${Status}' nabsun)" = 'install ok installed'
+          desktop=/usr/share/applications/nabsun.desktop
+          desktop-file-validate "$desktop"
+          grep -Eq '^Exec=.*%U' "$desktop"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CURRENT_DESKTOP=generic
+          xdg-settings set default-web-browser nabsun.desktop
+          test "$(xdg-settings get default-web-browser)" = nabsun.desktop
+          test "$(xdg-mime query default x-scheme-handler/http)" = nabsun.desktop
+          test "$(xdg-mime query default x-scheme-handler/https)" = nabsun.desktop
       - uses: actions/upload-artifact@v4
         with:
           name: nabsun-linux-amd64
