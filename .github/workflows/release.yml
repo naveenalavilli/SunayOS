@@ -20,15 +20,21 @@ jobs:
     uses: ./.github/workflows/desktop.yml
   iso:
     uses: ./.github/workflows/iso.yml
+  nabsun:
+    uses: ./.github/workflows/nabsun.yml
 
   package:
-    needs: [voice, desktop, iso]
+    needs: [voice, desktop, iso, nabsun]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: nabsun-linux-amd64
+          path: nabsun-release
       - name: Build release assets
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -46,12 +52,14 @@ jobs:
           git archive --format=tar.gz --prefix="SunayOS-$version/" \
             --output="release/SunayOS-$version.tar.gz" HEAD
           python -m pip wheel --no-deps --wheel-dir release ./sunay-voice
-          (cd release && sha256sum ./*.tar.gz ./*.whl > SHA256SUMS && sha256sum --check SHA256SUMS)
+          (cd nabsun-release && sha256sum --check ./*.sha256)
+          cp nabsun-release/*.deb release/
+          (cd release && sha256sum ./*.tar.gz ./*.whl ./*.deb > SHA256SUMS && sha256sum --check SHA256SUMS)
       - name: Validate the packaged source and installed wheel
         run: |
           mkdir "$RUNNER_TEMP/source"
           tar -xzf release/*.tar.gz -C "$RUNNER_TEMP/source" --strip-components=1
-          bash "$RUNNER_TEMP/source/desktop/setup.sh" lite --developer --plan
+          bash "$RUNNER_TEMP/source/desktop/setup.sh" lite --developer --plan --nabsun-deb release/*.deb
           python -m venv "$RUNNER_TEMP/release-env"
           "$RUNNER_TEMP/release-env/bin/pip" install --no-deps release/*.whl
           cd "$RUNNER_TEMP"
