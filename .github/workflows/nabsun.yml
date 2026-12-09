@@ -11,13 +11,13 @@ jobs:
   linux-deb:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           repository: naveenalavilli/nabsun
           ref: 39d6db22a65cad0d1d66b1588884d632b58e2bd1
           path: upstream-nabsun
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Apply Sunay integration
@@ -57,7 +57,7 @@ jobs:
           test "$(xdg-settings get default-web-browser)" = nabsun.desktop
           test "$(xdg-mime query default x-scheme-handler/http)" = nabsun.desktop
           test "$(xdg-mime query default x-scheme-handler/https)" = nabsun.desktop
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nabsun-linux-amd64
           path: |

@@ -22,12 +22,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v6
         with:
           enablement: true
-      - uses: actions/upload-pages-artifact@v3
+      - name: Archive the static website
+        run: tar --dereference --hard-dereference --exclude='.[^/]*' -C website -cf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@v7
         with:
-          path: website
-      - uses: actions/deploy-pages@v4
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/deploy-pages@v5
         id: deployment

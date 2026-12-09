@@ -12,7 +12,7 @@ jobs:
   setup-plans:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Check desktop setup commands
         run: |
           bash -n desktop/install-apps.sh
