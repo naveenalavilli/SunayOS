@@ -32,5 +32,5 @@ The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot
 - [ ] Verify mail, editor, notepad, and developer integrations on the applicable editions.
 - [ ] Verify Mac drivers, standard desktop devices, and in-place upgrades.
 - [x] Verify the [release dry run](https://github.com/naveenalavilli/SunayOS/actions/runs/48430991517), including GTK startup, setup and ISO fixture tests, Nabsun installation, and checksummed release assets.
-- [ ] Validate the first version-tagged draft before publishing.
+- [x] Validate the [first version-tagged draft](https://github.com/naveenalavilli/SunayOS/actions/runs/48431984410) and download and verify the attached release assets. The draft remains unpublished.
 - [ ] Build both release images and test boot, installation, and first run before publishing.
