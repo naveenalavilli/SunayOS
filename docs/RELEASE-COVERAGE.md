@@ -8,7 +8,7 @@ Use the product plan and the user's feature list as release scope. An install pa
 | Voice | Keyboard shortcut, silence stop, offline Whisper and Piper pipeline, and 70 model-routing evaluation cases. | Wake word, true hold-to-talk, dictation across the desktop, real voice and latency tests for both editions, and confirmation-card focus on GNOME Wayland. |
 | Shared AI | llama.cpp user service, hardware-tiered Qwen 3.5 installer, OpenAI-compatible inference and Ollama-compatible gateway. Engine and model revisions are pinned, and Qwen and Whisper downloads are verified against SHA-256 digests. | Full installation test on Ubuntu and Xubuntu, Gemma 4 selection, Claude/OpenAI/Gemini/OpenRouter routing and consent, system-keyring accounts UI, LAN model setup, and app-by-app shared inference validation. |
 | Assistant and safety | Setting previews and undo, app launching, basic read-only diagnostics, metadata activity log, local privacy window. | Full action policy for browser, file and email content, snapshots and rollback, start without AI, inspectable local memory, screen awareness, semantic file search, cloud transfer and app attribution, and voice-guided setup and migration. |
-| Desktop apps | Nabsun amd64 Debian package built in CI, plus a desktop install hook. Thunderbird or Geary, Notepad Next, Firewall Settings, Git and GitHub CLI. | Smoke-test Nabsun installation and shared inference on Linux. Implement voice reading and approved replies in email. Validate app launches in both editions. |
+| Desktop apps | Nabsun amd64 Debian package installs and registers as the default HTTP/HTTPS handler on the Ubuntu CI runner. Thunderbird or Geary, Notepad Next, Firewall Settings, Git and GitHub CLI. | Verify Nabsun launches and opens links on GNOME and Xfce, and uses shared inference. Implement voice reading and approved replies in email. Validate app launches in both editions. |
 | Editor and coding | VSCodium selection and official VS Code local package installer. | One-click VS Code, Claude Code and Codex installs, editor connection to shared inference, and local coding-agent integration. |
 | Developer and security | Wireshark, mitmproxy, Nmap, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver, Bruno, and Standard VM tools. | HTTP Toolkit, ZAP, mise, PostgreSQL and Redis servers, chezmoi, terminal integration, and package and launch checks. |
 
@@ -20,7 +20,8 @@ The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot
 - [ ] Verify that pausing stops the assistant and model endpoints on both editions, including after signing out and back in.
 - [ ] Verify normal desktop controls on both editions with Sunay AI paused.
 - [x] Build an amd64 Nabsun Debian package in [GitHub Actions](https://github.com/naveenalavilli/SunayOS/actions/runs/48424742449) and inspect its package identity and launcher.
-- [ ] Install Nabsun on a Linux desktop. Verify default browser registration, link handling, and shared inference.
+- [x] Install the Nabsun package and verify default HTTP and HTTPS associations in [Ubuntu CI](https://github.com/naveenalavilli/SunayOS/actions/runs/48430072862).
+- [ ] Verify Nabsun launches and opens links on GNOME and Xfce, and uses the shared Sunay model.
 - [ ] Test voice and settings on GNOME Wayland and Xfce. Then verify wake word, hold-to-talk, and dictation.
 - [ ] Verify credential storage, provider routing, cloud consent and auditing, and LAN model sharing.
 - [ ] Verify screen explanation, semantic search, personal memory, and safeguards for untrusted content.
