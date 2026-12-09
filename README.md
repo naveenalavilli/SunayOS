@@ -1,7 +1,8 @@
-# SunayOS
-SunayOS — an AI-native operating system where intelligence is built into the core, not bolted on.
+# Sunay OS
 
-Sunay OS is an everyday-user Linux distribution based on Ubuntu 26.04, with voice as a first-class way in, a built-in local AI engine, and every action previewed and undoable. Basic desktop features always work, with or without AI. A Lite edition (Xfce) supports old machines such as a 2013 MacBook Air with 4 GB RAM.
+[Visit the product website](https://naveenalavilli.github.io/SunayOS/)
+
+Sunay OS is an Ubuntu 26.04-based Linux desktop in development, with offline voice controls and a shared local AI engine. The assistant previews settings changes and offers undo. Lite uses Xfce and targets older PCs, including the 2013 MacBook Air.
 
 ## Plan and requirements
 
@@ -14,12 +15,13 @@ See the [feature overview](FEATURES.md) for what's available and planned, the [p
 | [`sunay-voice/`](sunay-voice/) | First prototype: press a key, speak, approve, and a setting changes. Offline (whisper.cpp, Qwen 3.5 on llama.cpp, Piper), with undo. Runs on stock Ubuntu / Xubuntu. | v0.1, needs real-hardware testing |
 | [`desktop/`](desktop/) | Standard and Lite desktop setup, app bundles, and Mac support. | Needs Linux desktop validation |
 | [`iso/`](iso/) | Development media tooling. | Lite ISO built, boot testing pending |
+| [`website/`](website/) | Static product site. | Published on GitHub Pages |
 
 Start with the [desktop setup guide](desktop/README.md) for the app bundle and assistant, or the [voice assistant guide](sunay-voice/README.md) for the standalone prototype.
 
-## First build milestone
+## Development and testing
 
-The first Sunay OS build runs the assistant on a stock Ubuntu or Xubuntu desktop. CI checks installer syntax, builds and installs the Python wheel, and runs the prototype tests. This gives us a build check before we package the assistant for an ISO.
+Start testing on a stock Ubuntu or Xubuntu desktop. CI checks installer syntax, builds and installs the Python wheel, runs the prototype tests, and exercises ISO assembly with a small fixture. The Lite development ISO has passed checksum and boot catalog checks. Live boot and installation testing are pending. See the [ISO guide](iso/README.md) for how to build development media.
 
 On the desktop test machine, follow the prototype install guide and run `sunay-voice doctor`. Run `sunay-voice eval -v` against the installed local model to check how well it routes typed requests. Then disconnect from the internet and try ten spoken requests for each supported tool, including diagnostics. Record the desktop, hardware, model, success count per tool, and any failures. Check that declining a settings change leaves it untouched and that undo restores the prior value after approval. The spoken gate is at least eight successes per tool.
 

@@ -1,5 +1,7 @@
 # Sunay OS development media
 
+The Lite development ISO has passed checksum, BIOS and UEFI boot catalog, and embedded setup checks. It has no public download yet. Use the instructions below to build it from source. Live boot and installation testing are pending.
+
 Build on Linux with Bash, coreutils and xorriso. Use a verified Ubuntu 26.04 amd64 desktop ISO for Standard or a verified Xubuntu 26.04 amd64 desktop ISO for Lite. Supply its upstream SHA-256 digest.
 
 ```sh
