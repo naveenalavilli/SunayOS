@@ -79,7 +79,7 @@ Re-running setup restarts the inference services when a systemd user session is 
 | `sunay-voice type make the text bigger` | send a typed request to the running assistant |
 | `sunay-voice undo` | undo the last change |
 | `sunay-voice history` / `history --log` | what can be undone / the full action log |
-| `sunay-voice privacy` | open recent assistant and microphone activity in a GTK window |
+| `sunay-voice privacy` | open recent assistant and microphone activity, and pause or resume Sunay AI |
 | `sunay-voice ai off\|on\|status` | pause or resume Sunay AI for this desktop account, or check its current preference |
 | `sunay-voice try` | type requests in the terminal, no window or microphone (good for testing) |
 | `sunay-voice listen` | one voice request in the terminal, prints timings |

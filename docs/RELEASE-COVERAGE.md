@@ -2,6 +2,8 @@
 
 Use the product plan and the user's feature list as release scope. An install path or source build still needs validation on the target desktop before release.
 
+For user-visible changes, update [FEATURES.md](../FEATURES.md) and the [product site](../website/index.html) with the same verification status. GitHub Pages publishes site changes pushed to `main`.
+
 | Area | Available in the repository | Open before completion |
 | --- | --- | --- |
 | Foundation | Standard and Lite setup for Ubuntu and Xubuntu. MacBook Air detection and Wi-Fi and fan package selection. | Validate on the 2013 MacBook Air and complete FaceTime HD. Verify video, audio, Wi-Fi, Bluetooth, printing, suspend, power, and accessibility with AI disabled. Verify normal controls for each AI feature and in-place Ubuntu upgrades. |
@@ -17,6 +19,7 @@ The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot
 ## Implementation checkpoints
 
 - [x] Add a per-account AI pause and resume command with a persistent startup guard.
+- [x] Expose pause and resume in the privacy dashboard.
 - [ ] Verify that pausing stops the assistant and model endpoints on both editions, including after signing out and back in.
 - [ ] Verify normal desktop controls on both editions with Sunay AI paused.
 - [x] Build an amd64 Nabsun Debian package in [GitHub Actions](https://github.com/naveenalavilli/SunayOS/actions/runs/48424742449) and inspect its package identity and launcher.
