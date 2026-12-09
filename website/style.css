@@ -72,6 +72,14 @@ figcaption { color: var(--muted); text-align: right; font-size: .875rem; margin-
 .updates li { display: grid; grid-template-columns: minmax(12rem, 1fr) 2.5fr; gap: .5rem 2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
 .updates p { color: var(--muted); }
 .start { padding: clamp(1.4rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: 1rem; background: radial-gradient(ellipse at 95% 10%, #543440, #1c2734 62%); }
+.start h2 { margin-top: .45rem; }
+.start .label { color: var(--accent); }
+.install { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.install li { padding-left: .25rem; margin-bottom: 1.05rem; }
+.install details { margin-top: .7rem; }
+.install summary { cursor: pointer; color: var(--accent); }
+.install pre { overflow-x: auto; padding: .8rem; border-radius: .55rem; background: var(--bg); }
+.install a { color: var(--accent); }
 .footer { justify-content: flex-start; flex-wrap: wrap; margin-top: 2.5rem; border-top: 1px solid var(--line); }
 .footer a:not(.brand) { color: var(--muted); font-size: .875rem; }
 @media (max-width: 54rem) {

@@ -20,7 +20,7 @@ Sunay OS is an Ubuntu-based desktop with offline voice controls and a shared loc
 
 The amd64 image uses the Xubuntu 26.04.1 LTS installer. It carries the desktop setup, developer bundle installer, Mac hardware setup and Sunay Voice installer under `/sunay`. After the base desktop is installed, mount the media and run `bash /path/to/mounted/media/sunay/setup.sh`. Setup downloads the selected apps, dependencies and models.
 
-The ISO passed SHA-256 verification, BIOS and UEFI catalog inspection, and a dry run of the embedded setup. Live boot and installation on the reference MacBook Air still need testing. See the [ISO guide](iso/README.md).
+The ISO passed SHA-256 verification, BIOS and UEFI catalog inspection, and a dry run of the embedded setup. Live boot and installation on the reference MacBook Air still need testing. See the [download and installation instructions](https://naveenalavilli.github.io/SunayOS/#get-started) or the [ISO build guide](iso/README.md).
 
 ## Planned and pending
 

@@ -27,7 +27,7 @@
         <h1 id="title">A desktop you<br>can <em>talk to.</em></h1>
         <p class="intro">Sunay OS brings offline voice controls and a shared local AI to a familiar Ubuntu desktop.</p>
         <div class="actions">
-          <a class="button primary" href="#get-started">Explore the preview</a>
+          <a class="button primary" href="#get-started">Download Lite preview</a>
           <a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/blob/main/FEATURES.md">See all features</a>
         </div>
       </div>
@@ -75,8 +75,42 @@
     </section>
     <section class="wrap" id="get-started">
       <div class="start">
-        <div><h2>Try Sunay OS.</h2><p>Run desktop setup on Ubuntu or Xubuntu, or build the Lite development media from source. The Lite image has passed checksum and boot-catalog checks. Live boot and hardware testing are pending.</p></div>
-        <div class="actions"><a class="button primary" href="https://github.com/naveenalavilli/SunayOS/tree/main/desktop">Open setup guide</a><a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/tree/main/iso">Build the ISO</a></div>
+        <p class="label">Xubuntu 26.04.1 · 64-bit Intel and AMD</p>
+        <h2>Download Sunay OS Lite.</h2>
+        <p>The 4.83 GiB development image is split into three downloads. Save them in the same folder with at least 10 GiB of free space for the parts and joined image. Live boot and hardware testing are pending.</p>
+        <div class="actions" aria-label="Lite ISO downloads">
+          <a class="button primary" href="https://github.com/naveenalavilli/SunayOS/releases/download/v0.1.0-preview.1/SunayOS-Lite-26.04.1-dev-amd64.iso.part1">ISO part 1</a>
+          <a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/releases/download/v0.1.0-preview.1/SunayOS-Lite-26.04.1-dev-amd64.iso.part2">ISO part 2</a>
+          <a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/releases/download/v0.1.0-preview.1/SunayOS-Lite-26.04.1-dev-amd64.iso.part3">ISO part 3</a>
+          <a class="button secondary" href="https://github.com/naveenalavilli/SunayOS/releases/download/v0.1.0-preview.1/SunayOS-Lite-26.04.1-dev-amd64.iso.sha256">SHA-256 checksum</a>
+        </div>
+        <div class="install">
+          <h3>Install from USB</h3>
+          <ol>
+            <li>
+              <strong>Join the three parts.</strong> Open a terminal in the download folder and run the command for your current system.
+              <details open>
+                <summary>Windows Command Prompt</summary>
+                <pre><code>copy /b SunayOS-Lite-26.04.1-dev-amd64.iso.part1+SunayOS-Lite-26.04.1-dev-amd64.iso.part2+SunayOS-Lite-26.04.1-dev-amd64.iso.part3 SunayOS-Lite-26.04.1-dev-amd64.iso
+certutil -hashfile SunayOS-Lite-26.04.1-dev-amd64.iso SHA256</code></pre>
+              </details>
+              <details>
+                <summary>Linux or macOS</summary>
+                <pre><code>cat SunayOS-Lite-26.04.1-dev-amd64.iso.part1 SunayOS-Lite-26.04.1-dev-amd64.iso.part2 SunayOS-Lite-26.04.1-dev-amd64.iso.part3 &gt; SunayOS-Lite-26.04.1-dev-amd64.iso</code></pre>
+                <p>Verify with <code>sha256sum -c SunayOS-Lite-26.04.1-dev-amd64.iso.sha256</code> on Linux or <code>shasum -a 256 -c SunayOS-Lite-26.04.1-dev-amd64.iso.sha256</code> on macOS.</p>
+              </details>
+              <p>Compare the SHA-256 output with the checksum file before writing the USB.</p>
+            </li>
+            <li><strong>Write the ISO to a USB drive.</strong> Use an image-writing utility and an 8 GB or larger drive. Writing the image erases the selected USB drive.</li>
+            <li><strong>Boot and try Xubuntu.</strong> Select the USB from your PC’s boot menu. On an Intel Mac, hold Option at startup. Back up the target computer before installing.</li>
+            <li>
+              <strong>Run Sunay setup after installation.</strong> Boot into the installed desktop, reconnect the USB or mount the ISO, and run the script inside its <code>sunay</code> folder. Replace the example path with the mounted media path. Setup needs internet for apps and models.
+              <pre><code>bash "/path/to/mounted/media/sunay/setup.sh"</code></pre>
+              <p>Append <code>--plan</code> to preview setup or <code>--developer</code> to include developer tools.</p>
+            </li>
+          </ol>
+          <p>Already running Ubuntu or Xubuntu? Use the <a href="https://github.com/naveenalavilli/SunayOS/tree/main/desktop">desktop setup guide</a>. You can also <a href="https://github.com/naveenalavilli/SunayOS/tree/main/iso">build development media from source</a>.</p>
+        </div>
       </div>
     </section>
   </main>
