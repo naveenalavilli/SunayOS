@@ -3,6 +3,7 @@ name: Sunay ISO assembly
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,4 +27,8 @@ jobs:
           for profile in standard lite; do
             bash iso/build.sh "$profile" "$base" "${digest%% *}" "$RUNNER_TEMP/$profile.iso"
             (cd "$RUNNER_TEMP" && sha256sum --check "$profile.iso.sha256")
+            xorriso -abort_on FAILURE -indev "$RUNNER_TEMP/$profile.iso" -osirrox on \
+              -extract /sunay "$RUNNER_TEMP/payload-$profile"
+            test "$(cat "$RUNNER_TEMP/payload-$profile/profile")" = "$profile"
+            bash "$RUNNER_TEMP/payload-$profile/setup.sh" --plan --developer
           done

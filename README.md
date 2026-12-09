@@ -23,6 +23,8 @@ Start with the [desktop setup guide](desktop/README.md) for the app bundle and a
 
 Start testing on a stock Ubuntu or Xubuntu desktop. CI checks installer syntax, builds and installs the Python wheel, runs the prototype tests, and exercises ISO assembly with a small fixture. The Lite development ISO has passed checksum and boot catalog checks. Live boot and installation testing are pending. See the [ISO guide](iso/README.md) for how to build development media.
 
+See the [release guide](docs/RELEASING.md) for dry runs, release assets, and version-tagged draft releases.
+
 On the desktop test machine, follow the prototype install guide and run `sunay-voice doctor`. Run `sunay-voice eval -v` against the installed local model to check how well it routes typed requests. Then disconnect from the internet and try ten spoken requests for each supported tool, including diagnostics. Record the desktop, hardware, model, success count per tool, and any failures. Check that declining a settings change leaves it untouched and that undo restores the prior value after approval. The spoken gate is at least eight successes per tool.
 
 ## License

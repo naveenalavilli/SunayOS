@@ -3,6 +3,7 @@ name: Sunay voice
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -29,3 +30,9 @@ jobs:
         run: sunay-voice --help
       - name: Run prototype tests
         run: python -m pytest -q
+      - name: Install Linux desktop test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-3.0 xvfb xauth
+      - name: Open and close the privacy dashboard under GTK
+        run: timeout 20s xvfb-run -a /usr/bin/python3 scripts/smoke-gtk.py
