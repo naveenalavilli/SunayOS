@@ -1,0 +1,225 @@
+"""sunay-voice command line."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+from . import config
+
+
+def _terminal_confirm(plan) -> bool:
+    if plan.warning:
+        print(f"  ! {plan.warning}")
+    try:
+        return input(f"  {plan.preview}? [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+
+
+def _print_outcome(outcome) -> None:
+    print(f"Sunay: {outcome.message}" + ("  (say or type 'undo' to revert)" if outcome.can_undo else ""))
+
+
+def cmd_try(cfg, args) -> int:
+    """Type requests in the terminal; real tools, real changes, Yes/No in the terminal."""
+    from .assistant import Assistant
+    from .tts import Speaker
+
+    assistant = Assistant(cfg)
+    speaker = Speaker(cfg["tts"]) if args.speak else None
+    lines = [" ".join(args.text)] if args.text else None
+    if not lines:
+        print("Type a request (Ctrl+D to quit). Example: make the text bigger")
+    while True:
+        if lines is not None:
+            if not lines:
+                return 0
+            text = lines.pop()
+        else:
+            try:
+                text = input("> ")
+            except EOFError:
+                print()
+                return 0
+        outcome = assistant.handle_text(text, _terminal_confirm)
+        _print_outcome(outcome)
+        if speaker:
+            speaker.say(outcome.message, wait=True)
+
+
+def cmd_listen(cfg, args) -> int:
+    """One voice request without the window: record, transcribe, act."""
+    from .assistant import Assistant
+    from .audio import Recorder
+    from .stt import Transcriber
+    from .tts import Speaker
+
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp) / "speech.wav"
+        print("Listening… (stops when you stop talking)")
+        if not Recorder(cfg["audio"]).record(wav):
+            print("I didn't hear anything. Check the microphone, or lower [audio] silence_threshold.")
+            return 1
+        started = time.monotonic()
+        text = Transcriber(cfg["stt"]).transcribe(wav)
+        print(f"Heard: {text!r}  ({time.monotonic() - started:.1f} s)")
+    outcome = Assistant(cfg).handle_text(text, _terminal_confirm)
+    _print_outcome(outcome)
+    Speaker(cfg["tts"]).say(outcome.message, wait=True)
+    return 0
+
+
+def cmd_client(command: str) -> int:
+    from .daemon import send
+
+    try:
+        print(send(command))
+        return 0
+    except OSError:
+        print("The Sunay assistant isn't running. Start it with: systemctl --user start sunay-voice")
+        return 1
+
+
+def cmd_undo(cfg, args) -> int:
+    if cmd_client("undo") == 0:
+        return 0
+    from .assistant import Assistant
+    _print_outcome(Assistant(cfg).undo())
+    return 0
+
+
+def cmd_history(cfg, args) -> int:
+    from .history import History
+
+    hist = History()
+    if args.log:
+        print(hist.log_file.read_text() if hist.log_file.exists() else "No actions yet.")
+        return 0
+    items = hist.items()
+    if not items:
+        print("Nothing to undo.")
+    for item in reversed(items):
+        print(time.strftime("%H:%M", time.localtime(item["time"])), item["summary"])
+    return 0
+
+
+def _http_ok(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url, timeout=3):
+            return True
+    except Exception:
+        return False
+
+
+def cmd_doctor(cfg, args) -> int:
+    """Checks every piece and says what is missing."""
+    import shutil
+    from .system import System
+
+    s = System()
+    checks = []
+    def check(label: str, ok: bool, fix: str = "") -> None:
+        checks.append(ok)
+        print(f"  [{'ok' if ok else '--'}] {label}" + ("" if ok else f"   -> {fix}"))
+
+    print(f"Sunay voice doctor (profile: {cfg.get('profile')}, desktop: {s.desktop()})")
+    check("Desktop is GNOME or Xfce", s.desktop() != "unknown", "settings tools need GNOME or Xfce")
+    check("Microphone recorder (arecord)", bool(shutil.which("arecord")), "sudo apt install alsa-utils")
+    check("Sound control (wpctl or pactl)", bool(shutil.which("wpctl") or shutil.which("pactl")),
+          "sudo apt install wireplumber")
+    check("Network control (nmcli)", bool(shutil.which("nmcli")), "sudo apt install network-manager")
+    check("App launcher (gio)", bool(shutil.which("gio")), "sudo apt install libglib2.0-bin")
+    try:
+        import gi
+        gi.require_version("Gtk", "3.0")
+        from gi.repository import Gtk  # noqa: F401
+        check("GTK 3 for the card", True)
+    except Exception:
+        check("GTK 3 for the card", False, "sudo apt install python3-gi gir1.2-gtk-3.0")
+    base = cfg["llm"]["base_url"].rstrip("/")
+    check(f"Language model at {base}", _http_ok(base + "/models"), "systemctl --user start sunay-llm")
+    if cfg["stt"]["mode"] == "server":
+        root = cfg["stt"]["server_url"].rsplit("/", 1)[0] + "/"
+        check(f"Speech recognition at {root}", _http_ok(root), "systemctl --user start sunay-stt")
+    else:
+        check("whisper-cli", Path(config.expand(cfg["stt"]["cli"])).exists(), "run scripts/install.sh")
+    check("Piper voice", Path(config.expand(cfg["tts"]["piper"])).exists(), "run scripts/install.sh")
+    voice = Path(config.expand(cfg["tts"]["voice_dir"])) / f"{cfg['tts']['voice']}.onnx"
+    check(f"Voice file {voice.name}", voice.exists(), "run scripts/install.sh")
+    print("All good." if all(checks) else "Some pieces are missing (see the arrows).")
+    return 0 if all(checks) else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="sunay-voice", description="Sunay OS voice settings assistant")
+    parser.add_argument("--config", help="config file (default ~/.config/sunay-voice/config.toml)")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("daemon", help="run the assistant in the background (with its window)")
+    sub.add_parser("talk", help="start/stop listening (bind this to a key)")
+    p = sub.add_parser("type", help="send a typed request to the running assistant")
+    p.add_argument("text", nargs="+")
+    sub.add_parser("undo", help="undo the last change")
+    p = sub.add_parser("history", help="show what can be undone")
+    p.add_argument("--log", action="store_true", help="show the full action log")
+    p = sub.add_parser("try", help="type requests in the terminal (no window, no microphone)")
+    p.add_argument("text", nargs="*")
+    p.add_argument("--speak", action="store_true", help="also speak the answer with Piper")
+    sub.add_parser("listen", help="one voice request in the terminal (no window)")
+    p = sub.add_parser("eval", help="score the model on the test phrasings (changes nothing)")
+    p.add_argument("--phrases", default=str(Path(__file__).resolve().parent / "phrases.toml"),
+                   help="test phrasings file (default: the built-in sunay_voice/phrases.toml)")
+    p.add_argument("--gate", type=float, default=0.8)
+    p.add_argument("-v", "--verbose", action="store_true")
+    sub.add_parser("doctor", help="check that every piece is installed and running")
+    p = sub.add_parser("gateway", help="serve the Ollama-compatible API in front of llama-server")
+    p.add_argument("--port", type=int, default=11434)
+    p = sub.add_parser("shortcut", help="bind the talk key on GNOME or Xfce")
+    p.add_argument("--binding", help="e.g. '<Primary><Alt>v' (default from config)")
+    sub.add_parser("config", help="print the settings in use")
+
+    args = parser.parse_args(argv)
+    cfg = config.load(args.config)
+
+    if args.cmd == "daemon":
+        from .daemon import Daemon
+        Daemon(cfg).run()
+        return 0
+    if args.cmd == "talk":
+        return cmd_client("talk")
+    if args.cmd == "type":
+        return cmd_client("type " + " ".join(args.text))
+    if args.cmd == "undo":
+        return cmd_undo(cfg, args)
+    if args.cmd == "history":
+        return cmd_history(cfg, args)
+    if args.cmd == "try":
+        return cmd_try(cfg, args)
+    if args.cmd == "listen":
+        return cmd_listen(cfg, args)
+    if args.cmd == "eval":
+        from .evaluate import run_eval
+        return 0 if run_eval(cfg, Path(args.phrases), args.gate, args.verbose) else 1
+    if args.cmd == "doctor":
+        return cmd_doctor(cfg, args)
+    if args.cmd == "gateway":
+        from .gateway import serve
+        serve(port=args.port, upstream=cfg["llm"]["base_url"])
+        return 0
+    if args.cmd == "shortcut":
+        from .shortcut import install_shortcut
+        print(install_shortcut(args.binding or cfg["ui"]["shortcut"]))
+        return 0
+    if args.cmd == "config":
+        print(json.dumps(cfg, indent=2))
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,14 @@
+[Unit]
+Description=Sunay OS local language model (llama.cpp server, OpenAI-compatible API on 127.0.0.1:8080)
+
+[Service]
+EnvironmentFile=%h/.config/sunay-voice/engine.env
+ExecStart=%h/.local/share/sunay-voice/bin/llama-server --host 127.0.0.1 --port 8080 \
+    --model ${SUNAY_LLM_MODEL} --alias ${SUNAY_LLM_ALIAS} --ctx-size ${SUNAY_LLM_CTX} --jinja --no-webui
+Restart=on-failure
+RestartSec=3
+# Keep the desktop responsive on small machines
+Nice=5
+
+[Install]
+WantedBy=default.target

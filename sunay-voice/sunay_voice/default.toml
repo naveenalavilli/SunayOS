@@ -1,0 +1,48 @@
+# Default settings for sunay-voice.
+# Copy any section into ~/.config/sunay-voice/config.toml to override it.
+# scripts/install.sh writes that file for you with the right profile (lite or standard).
+
+profile = "standard"          # "lite" for 4 GB machines (Xfce), "standard" otherwise
+
+[llm]
+# Any OpenAI-compatible server works: llama.cpp's llama-server (default),
+# Ollama (http://127.0.0.1:11434/v1), or a cloud endpoint later.
+base_url = "http://127.0.0.1:8080/v1"
+model = "qwen3.5"             # llama-server ignores this; Ollama needs the real tag
+api_key = ""                  # only for cloud endpoints; empty for local
+temperature = 0.2             # GUESS: low temperature for reliable tool choice, tune with `sunay-voice eval`
+timeout_s = 60
+disable_thinking = true       # Qwen 3.5 small models answer faster without "thinking"
+
+[stt]
+mode = "server"               # "server" = whisper.cpp whisper-server (model stays loaded), "cli" = whisper-cli per request
+server_url = "http://127.0.0.1:8178/inference"
+cli = "~/.local/share/sunay-voice/bin/whisper-cli"
+model = "~/.local/share/sunay-voice/models/ggml-base.en.bin"
+language = "en"
+
+[tts]
+enabled = true
+piper = "~/.local/share/sunay-voice/venv/bin/piper"
+voice = "en_US-lessac-medium"
+voice_dir = "~/.local/share/sunay-voice/voices"
+player = "aplay"              # "aplay" (alsa-utils) or "pw-play" (PipeWire)
+
+[audio]
+sample_rate = 16000
+max_seconds = 8               # stop recording after this long no matter what
+silence_seconds = 1.0         # stop after this much quiet once speech has started
+start_timeout_s = 4           # give up if nobody speaks for this long
+silence_threshold = 500       # RMS level below which audio counts as quiet (0..32767), GUESS
+
+[ui]
+confirm_changes = true        # show Yes / No before any change (plan: "Change" tier)
+done_hide_after_s = 8         # how long the "Done, Undo?" card stays up
+shortcut = "<Primary><Alt>v"  # GUESS: Ctrl+Alt+V. Press to talk; it stops by itself when you stop speaking.
+
+[tools]
+# Steps used by "bigger" / "smaller" text requests
+text_scale_step = 0.25
+text_scale_min = 0.75
+text_scale_max = 2.0
+volume_step = 10              # percent

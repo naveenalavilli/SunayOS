@@ -1,0 +1,153 @@
+"""The background assistant: a GTK card plus a local socket that the keyboard shortcut pokes.
+
+`sunay-voice talk` (bound to a shortcut) sends "talk": the first press starts listening, a second
+press stops early. Listening also stops by itself when the person stops speaking.
+"""
+from __future__ import annotations
+
+import os
+import socket
+import tempfile
+import threading
+from pathlib import Path
+from typing import Any
+
+from .assistant import Assistant
+from .audio import Recorder
+from .config import runtime_dir
+from .stt import STTError, Transcriber
+from .tts import Speaker
+
+
+def socket_path() -> Path:
+    return runtime_dir() / "sunay-voice.sock"
+
+
+def send(command: str) -> str:
+    """Client side, used by `sunay-voice talk`, `sunay-voice type`, `sunay-voice undo`."""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(3)
+        sock.connect(str(socket_path()))
+        sock.sendall(command.encode() + b"\n")
+        return sock.recv(1024).decode().strip()
+
+
+class Daemon:
+    def __init__(self, cfg: dict[str, Any]):
+        from .ui import Card  # imported here so the rest of the package works without GTK
+
+        self.cfg = cfg
+        self.assistant = Assistant(cfg)
+        self.recorder = Recorder(cfg["audio"])
+        self.stt = Transcriber(cfg["stt"])
+        self.speaker = Speaker(cfg["tts"])
+        self.hide_after = float(cfg["ui"].get("done_hide_after_s", 8))
+        self.busy = threading.Lock()
+        self.recording = False
+        self.card = Card(on_text=self.handle_text_async, on_talk=self.talk, on_undo=self.undo_async)
+
+    # ---------- entry points (any thread) ----------
+    def talk(self) -> str:
+        if self.recording:
+            self.recorder.stop()
+            return "stopping"
+        if self.busy.locked():
+            return "busy"
+        threading.Thread(target=self._listen_and_act, daemon=True).start()
+        return "listening"
+
+    def handle_text_async(self, text: str) -> None:
+        threading.Thread(target=self._act_locked, args=(text,), daemon=True).start()
+
+    def undo_async(self) -> None:
+        threading.Thread(target=self._undo, daemon=True).start()
+
+    # ---------- workers ----------
+    def _listen_and_act(self) -> None:
+        if not self.busy.acquire(blocking=False):
+            return
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                wav = Path(tmp) / "speech.wav"
+                self.recording = True
+                self.card.show_status("Listening…", listening=True)
+                try:
+                    heard_something = self.recorder.record(wav, on_level=self.card.show_level)
+                finally:
+                    self.recording = False
+                if not heard_something:
+                    self.card.show_result("I didn't hear anything.", False, 3)
+                    return
+                self.card.show_status("Working it out…")
+                try:
+                    text = self.stt.transcribe(wav)
+                except STTError as exc:
+                    self.assistant.history.log("error", stage="stt", error=str(exc))
+                    self.card.show_result("Speech recognition isn't running.", False, self.hide_after)
+                    return
+            self._act(text)
+        finally:
+            self.busy.release()
+
+    def _act_locked(self, text: str) -> None:
+        with self.busy:
+            self._act(text)
+
+    def _act(self, text: str) -> None:
+        if not text:
+            self.card.show_result("Sorry, I didn't catch that.", False, 4)
+            return
+        self.card.show_status("Thinking…", heard=text)
+        outcome = self.assistant.handle_text(text, confirm=lambda plan: self.card.ask(plan, text))
+        self.card.show_result(outcome.message, outcome.can_undo, self.hide_after)
+        if outcome.kind != "declined":
+            self.speaker.say(outcome.message)
+
+    def _undo(self) -> None:
+        with self.busy:
+            outcome = self.assistant.undo()
+            self.card.show_result(outcome.message, False, self.hide_after)
+            self.speaker.say(outcome.message)
+
+    # ---------- socket ----------
+    def _serve(self) -> None:
+        path = socket_path()
+        if path.exists():
+            path.unlink()
+        server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        server.bind(str(path))
+        os.chmod(path, 0o600)   # only this user can talk to the assistant
+        server.listen(4)
+        while True:
+            conn, _ = server.accept()
+            with conn:
+                try:
+                    line = conn.recv(4096).decode(errors="replace").strip()
+                    reply = self._command(line)
+                except Exception as exc:  # never let one bad message kill the daemon
+                    reply = f"error: {exc}"
+                conn.sendall(reply.encode() + b"\n")
+
+    def _command(self, line: str) -> str:
+        cmd, _, rest = line.partition(" ")
+        if cmd == "talk":
+            return self.talk()
+        if cmd == "type" and rest:
+            self.handle_text_async(rest)
+            return "ok"
+        if cmd == "undo":
+            self.undo_async()
+            return "ok"
+        if cmd == "show":
+            self.card.show_status("Hi! Press the talk button or type.")
+            return "ok"
+        if cmd == "ping":
+            return "pong"
+        return "unknown command"
+
+    def run(self) -> None:
+        from gi.repository import Gtk
+
+        threading.Thread(target=self._serve, daemon=True).start()
+        self.card.hide()
+        Gtk.main()

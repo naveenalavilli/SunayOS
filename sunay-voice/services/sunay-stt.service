@@ -1,0 +1,13 @@
+[Unit]
+Description=Sunay OS speech recognition (whisper.cpp server on 127.0.0.1:8178)
+
+[Service]
+EnvironmentFile=%h/.config/sunay-voice/engine.env
+ExecStart=%h/.local/share/sunay-voice/bin/whisper-server --host 127.0.0.1 --port 8178 \
+    --model ${SUNAY_STT_MODEL} --language en --threads ${SUNAY_STT_THREADS}
+Restart=on-failure
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=default.target

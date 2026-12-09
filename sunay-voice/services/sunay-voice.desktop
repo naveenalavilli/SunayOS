@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sunay voice assistant
+Comment=Press Ctrl+Alt+V and speak to change settings
+Exec=sh -c '$HOME/.local/share/sunay-voice/venv/bin/sunay-voice daemon'
+Icon=audio-input-microphone
+X-GNOME-Autostart-enabled=true
+NoDisplay=false
+Terminal=false

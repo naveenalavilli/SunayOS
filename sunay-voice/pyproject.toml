@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sunay-voice"
+version = "0.1.0"
+description = "Push-to-talk, offline voice settings assistant: the first prototype of Sunay OS"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+# No hard Python dependencies: everything uses the standard library.
+# GTK comes from the distro (python3-gi), Piper is installed by scripts/install.sh.
+dependencies = []
+
+[project.optional-dependencies]
+tts = ["piper-tts>=1.3"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sunay-voice = "sunay_voice.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sunay_voice*"]
+
+[tool.setuptools.package-data]
+sunay_voice = ["default.toml", "phrases.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

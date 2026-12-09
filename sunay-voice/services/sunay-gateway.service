@@ -1,0 +1,10 @@
+[Unit]
+Description=Sunay OS Ollama-compatible API (127.0.0.1:11434) in front of the local model
+After=sunay-llm.service
+
+[Service]
+ExecStart=%h/.local/share/sunay-voice/venv/bin/sunay-voice gateway --port 11434
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
