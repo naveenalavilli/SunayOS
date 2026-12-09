@@ -176,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("history", help="show what can be undone")
     p.add_argument("--log", action="store_true", help="show the full action log")
     sub.add_parser("privacy", help="open the local privacy dashboard")
+    p = sub.add_parser("ai", help="enable, disable, or check Sunay AI")
+    p.add_argument("action", choices=("on", "off", "status"))
     p = sub.add_parser("try", help="type requests in the terminal (no window, no microphone)")
     p.add_argument("text", nargs="*")
     p.add_argument("--speak", action="store_true", help="also speak the answer with Piper")
@@ -193,6 +195,15 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("config", help="print the settings in use")
 
     args = parser.parse_args(argv)
+    from .power import disabled, set_power
+
+    if args.cmd == "ai":
+        return set_power(args.action)
+    if args.cmd in {"daemon", "gateway", "talk", "type", "listen", "try", "eval"} and disabled():
+        if args.cmd in {"daemon", "gateway"}:
+            return 0
+        print("Sunay AI is disabled. Run sunay-voice ai on to enable it.")
+        return 1
     cfg = config.load(args.config)
 
     if args.cmd == "daemon":

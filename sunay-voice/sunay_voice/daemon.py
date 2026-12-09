@@ -143,6 +143,12 @@ class Daemon:
 
     def _command(self, line: str) -> str:
         cmd, _, rest = line.partition(" ")
+        if cmd == "shutdown":
+            from gi.repository import GLib, Gtk
+
+            self.recorder.stop()
+            GLib.idle_add(Gtk.main_quit)
+            return "stopping"
         if cmd == "talk":
             return self.talk()
         if cmd == "type" and rest:

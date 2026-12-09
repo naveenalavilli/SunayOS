@@ -1,4 +1,5 @@
 [Unit]
+ConditionPathExists=!%E/sunay-voice/disabled
 Description=Sunay OS speech recognition (whisper.cpp server on 127.0.0.1:8178)
 
 [Service]

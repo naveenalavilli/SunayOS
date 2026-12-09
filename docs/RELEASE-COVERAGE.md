@@ -13,3 +13,17 @@ Use the product plan and the user's feature list as release scope. An install pa
 | Developer and security | Wireshark, mitmproxy, Nmap, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver, Bruno, and Standard VM tools. | HTTP Toolkit, ZAP, mise, PostgreSQL and Redis servers, chezmoi, terminal integration, and package and launch checks. |
 
 The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot catalog, and embedded setup dry run have been verified. Boot and installation testing, the Standard ISO, and release images remain pending.
+
+## Implementation checkpoints
+
+- [x] Add a per-account AI pause and resume command with a persistent startup guard.
+- [ ] Verify that pausing stops the assistant and model endpoints on both editions, including after signing out and back in.
+- [ ] Verify normal desktop controls on both editions with Sunay AI paused.
+- [ ] Build and install the Nabsun package on Linux. Verify default browser registration, link handling, and shared inference.
+- [ ] Test voice and settings on GNOME Wayland and Xfce. Then verify wake word, hold-to-talk, and dictation.
+- [ ] Verify credential storage, provider routing, cloud consent and auditing, and LAN model sharing.
+- [ ] Verify screen explanation, semantic search, personal memory, and safeguards for untrusted content.
+- [ ] Verify snapshot rollback, recovery startup, guided setup, and migration.
+- [ ] Verify mail, editor, notepad, and developer integrations on the applicable editions.
+- [ ] Verify Mac drivers, standard desktop devices, and in-place upgrades.
+- [ ] Build both release images and test boot, installation, and first run before publishing.
