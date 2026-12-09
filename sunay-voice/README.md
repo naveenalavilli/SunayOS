@@ -135,7 +135,8 @@ Adding a tool: write a class in `sunay_voice/tools/` with `plan()`, `apply()` an
 
 Tested so far: the unit tests, the GTK card and the full daemon loop (typed request -> preview -> Yes -> change -> Undo) on a virtual display with a pretend desktop and model. **Not yet tested on a real Ubuntu 26.04 desktop, real microphone or real Qwen model.** Guesses marked `GUESS` in the code, to confirm on real hardware:
 
-- Ctrl+Alt+V as the talk key, and "press to start, stops when you go quiet" instead of hold-to-talk. True hold-to-talk needs keyboard access that Wayland doesn't give apps; it can come later through the OS service.
+- Ctrl+Alt+V as the talk key.
 - Q4_K_M model files, temperature 0.2, Whisper `base.en` on both profiles, and the silence threshold.
-- Opening an app runs without asking.
+
+Decided (2026-12-09): listening starts on a key press and stops by itself on silence; true hold-to-talk comes later through the OS service (Wayland doesn't give apps that keyboard access). Opening an app runs without asking.
 - Xfce dark mode switches the GTK theme to its `-dark` version (or Adwaita-dark); the window border theme stays as it is.

@@ -83,7 +83,7 @@ class OpenApp(Tool):
         "properties": {"name": {"type": "string", "description": "app name or kind of app"}},
         "required": ["name"],
     }
-    # Opening an app changes nothing, so it runs straight away (plan's "read" tier). GUESS: confirm with Naveen.
+    # Opening an app changes nothing, so it runs straight away (plan's "read" tier). Confirmed by Naveen.
     tier = "read"
 
     def __init__(self, system, settings=None, apps: list[App] | None = None):
