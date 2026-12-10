@@ -89,6 +89,8 @@ Re-running setup restarts the inference services when a systemd user session is 
 
 The card also has a text box, so typing works as well as talking.
 
+Copy an error or passage and click **Explain copied text** in the card to get a plain-language explanation. The assistant sends up to 3,000 characters to a loopback model endpoint. The request has no desktop tools, and the clipboard contents and explanation are omitted from the action history. Focused-window capture is still planned.
+
 Settings: `~/.config/sunay-voice/config.toml` overrides [`sunay_voice/default.toml`](sunay_voice/default.toml). For example, to use Ollama instead of the built-in engine:
 
 ```toml

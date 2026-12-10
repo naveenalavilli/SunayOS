@@ -15,6 +15,7 @@ from typing import Any
 from .assistant import Assistant
 from .audio import Recorder
 from .config import runtime_dir
+from .llm import LLMError
 from .stt import STTError, Transcriber
 from .tts import Speaker
 
@@ -44,7 +45,8 @@ class Daemon:
         self.hide_after = float(cfg["ui"].get("done_hide_after_s", 8))
         self.busy = threading.Lock()
         self.recording = False
-        self.card = Card(on_text=self.handle_text_async, on_talk=self.talk, on_undo=self.undo_async)
+        self.card = Card(on_text=self.handle_text_async, on_talk=self.talk,
+                         on_undo=self.undo_async, on_explain=self.explain_async)
 
     # ---------- entry points (any thread) ----------
     def talk(self) -> str:
@@ -61,6 +63,24 @@ class Daemon:
 
     def undo_async(self) -> None:
         threading.Thread(target=self._undo, daemon=True).start()
+
+    def explain_async(self, text: str) -> None:
+        if not self.busy.acquire(blocking=False):
+            return
+        threading.Thread(target=self._explain, args=(text,), daemon=True).start()
+
+    def _explain(self, text: str) -> None:
+        try:
+            self.card.show_status("Explaining copied text…")
+            message = self.assistant.llm.explain(text)
+            self.card.show_result(message, False, 0)
+            self.speaker.say(message)
+        except LLMError as exc:
+            self.card.show_result(str(exc), False, self.hide_after)
+        except Exception:
+            self._show_worker_error()
+        finally:
+            self.busy.release()
 
     # ---------- workers ----------
     def _listen_and_act(self) -> None:

@@ -28,6 +28,8 @@ The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot
 - [ ] Test voice and settings on GNOME Wayland and Xfce. Then verify wake word, hold-to-talk, and dictation.
 - [ ] Verify credential storage, provider routing, cloud consent and auditing, and LAN model sharing.
 - [ ] Verify screen explanation, semantic search, personal memory, and safeguards for untrusted content.
+- [x] Add explicit clipboard explanations with local-only transport and no desktop tool access.
+- [ ] Verify the clipboard explanation flow on GNOME and Xfce, then implement and verify focused-window capture.
 - [ ] Verify snapshot rollback, recovery startup, guided setup, and migration.
 - [ ] Verify mail, editor, notepad, and developer integrations on the applicable editions.
 - [ ] Verify Mac drivers, standard desktop devices, and in-place upgrades.

@@ -14,7 +14,7 @@ from typing import Callable
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from .tools import Plan  # noqa: E402
 
@@ -28,7 +28,7 @@ CSS = b"""
 
 class Card(Gtk.Window):
     def __init__(self, on_text: Callable[[str], None], on_talk: Callable[[], None],
-                 on_undo: Callable[[], None]):
+                 on_undo: Callable[[], None], on_explain: Callable[[str], None] | None = None):
         super().__init__(title="Sunay")
         self.set_default_size(420, -1)
         self.set_keep_above(True)
@@ -49,6 +49,8 @@ class Card(Gtk.Window):
         self.add(box)
         self.status = Gtk.Label(label="Hi! Press the talk button or type.", name="status", xalign=0)
         self.status.set_line_wrap(True)
+        self.status.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.status.set_max_width_chars(58)
         self.heard = Gtk.Label(label="", name="heard", xalign=0)
         self.heard.set_line_wrap(True)
         self.warning = Gtk.Label(label="", name="warning", xalign=0)
@@ -77,6 +79,12 @@ class Card(Gtk.Window):
         typing.pack_start(self.entry, True, True, 0)
         typing.pack_start(talk, False, False, 0)
         box.pack_start(typing, False, False, 0)
+        if on_explain is not None:
+            explain = Gtk.Button(label="Explain copied text")
+            explain.connect("clicked", lambda *_: Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).request_text(
+                lambda _clipboard, text, _data: on_explain(text or ""), None
+            ))
+            box.pack_start(explain, False, False, 0)
         self.show_all()
         self._buttons(yes_no=False, undo=False)
         self.level.hide()
