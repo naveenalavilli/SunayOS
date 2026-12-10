@@ -18,6 +18,11 @@ jobs:
           bash -n desktop/install-apps.sh
           bash -n desktop/mac-support.sh
           bash -n desktop/setup.sh
+          bash -n desktop/welcome.sh
+          welcome=$(printf 'y\nn\nn\n' | bash desktop/welcome.sh lite)
+          grep -Fq 'Voice: skipped' <<< "$welcome"
+          grep -Fq wireshark <<< "$welcome"
+          grep -Fq 'Setup canceled.' <<< "$welcome"
           standard=$(bash desktop/setup.sh standard --plan)
           lite=$(bash desktop/setup.sh lite --without-voice --plan)
           developer=$(bash desktop/setup.sh lite --developer --plan)

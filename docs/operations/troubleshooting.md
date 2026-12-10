@@ -23,3 +23,13 @@ The default endpoints are the language model at `127.0.0.1:8080`, speech transcr
 Open `sunay-voice privacy` and select **Pause AI**, or run `sunay-voice ai off`. Use the normal desktop settings to make any urgent changes. Resume with the dashboard or `sunay-voice ai on`. The pause preference persists for the account. Live sign-out and reboot testing remains in the [release checklist](../RELEASE-COVERAGE.md).
 
 If you report an issue, include the edition, session type, hardware and RAM, setup command, and the relevant error. Review logs before sharing them, especially when detailed logging is enabled. Use the [public issue tracker](https://github.com/naveenalavilli/SunayOS/issues) for non-sensitive issues.
+
+## Restore Sunay configuration
+
+```sh
+sunay-voice recovery snapshot
+sunay-voice recovery list
+sunay-voice recovery restore SNAPSHOT_ID
+```
+
+Restore backs up the current configuration before replacing it. Sign out and back in to reload the settings. Snapshots cover Sunay's `config.toml` and may contain credentials you placed there. Keep them private. System snapshots and OS rollback remain open.

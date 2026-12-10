@@ -31,7 +31,11 @@ The Standard and Lite development ISOs passed checksum, BIOS and UEFI boot catal
 - [ ] Verify credential storage, provider routing, cloud consent and auditing, and LAN model sharing.
 - [ ] Verify screen explanation, semantic search, personal memory, and safeguards for untrusted content.
 - [x] Add explicit clipboard explanations with local-only transport and no desktop tool access.
-- [ ] Verify the clipboard explanation flow on GNOME and Xfce, then implement and verify focused-window capture.
+- [x] Add explicit AT-SPI window explanation with password and editable fields skipped.
+- [x] Add semantic search of local text files via a loopback embedding server.
+- [x] Add Sunay configuration snapshot and restore, and guided terminal setup.
+- [ ] Verify clipboard and focused-window explanation on GNOME and Xfce, and evaluate search using a real embedding model.
+- [ ] Add a bundled embedding model and background index, system rollback, and voice-guided onboarding with migration.
 - [ ] Verify snapshot rollback, recovery startup, guided setup, and migration.
 - [ ] Verify mail, editor, notepad, and developer integrations on the applicable editions.
 - [x] Add Claude Code and Codex CLI status, native sign-in launch, and interactive project sessions.

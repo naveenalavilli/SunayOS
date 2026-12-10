@@ -171,6 +171,20 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("daemon", help="run the assistant in the background (with its window)")
     sub.add_parser("talk", help="start/stop listening (bind this to a key)")
     sub.add_parser("dictate", help="transcribe speech for review and copying")
+    p = sub.add_parser("explain-window", help="explain text from the active window locally")
+    p.add_argument("--delay", type=int, choices=range(0, 11), default=3,
+                   metavar="SECONDS", help="time to focus the target window (0–10, default 3)")
+    p = sub.add_parser("search", help="rank text files using a local embedding server")
+    p.add_argument("folder")
+    p.add_argument("query")
+    p.add_argument("--endpoint", required=True, help="loopback OpenAI-compatible embeddings URL")
+    p.add_argument("--model", required=True)
+    recovery = sub.add_parser("recovery", help="snapshot or restore Sunay user configuration")
+    recovery_actions = recovery.add_subparsers(dest="recovery_action", required=True)
+    recovery_actions.add_parser("list")
+    recovery_actions.add_parser("snapshot")
+    p = recovery_actions.add_parser("restore")
+    p.add_argument("snapshot_id")
     p = sub.add_parser("type", help="send a typed request to the running assistant")
     p.add_argument("text", nargs="+")
     sub.add_parser("undo", help="undo the last change")
@@ -212,15 +226,48 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "ai":
         return set_power(args.action)
+    if args.cmd == "recovery":
+        from .recovery import run
+
+        try:
+            return run(args.recovery_action, getattr(args, "snapshot_id", None))
+        except (OSError, ValueError) as exc:
+            print(f"Recovery could not finish: {exc}", file=sys.stderr)
+            return 1
     if args.cmd == "coding":
         from .coding import run_cli
         return run_cli(args)
-    if args.cmd in {"daemon", "gateway", "talk", "dictate", "type", "listen", "try", "eval"} and disabled():
+    if args.cmd in {"daemon", "gateway", "talk", "dictate", "type", "listen", "try", "eval",
+                    "search", "explain-window"} and disabled():
         if args.cmd in {"daemon", "gateway"}:
             return 0
         print("Sunay AI is disabled. Run sunay-voice ai on to enable it.")
         return 1
     cfg = config.load(args.config)
+
+    if args.cmd == "search":
+        from .semantic_search import search
+
+        try:
+            for score, path in search(args.folder, args.query, args.endpoint, args.model):
+                print(f"{score:.3f}  {str(path)!r}")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"Search could not finish: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.cmd == "explain-window":
+        from .llm import LLM, LLMError
+        from .window_capture import read_window
+
+        print(f"Focus the window to explain. Reading accessible text in {args.delay} seconds.",
+              file=sys.stderr)
+        time.sleep(args.delay)
+        try:
+            print(LLM(cfg["llm"]).explain(read_window()))
+        except (OSError, ValueError, LLMError) as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        return 0
 
     if args.cmd == "daemon":
         from .daemon import Daemon

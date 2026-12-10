@@ -10,6 +10,9 @@ Sunay OS is an Ubuntu-based desktop with offline voice controls and a shared loc
 | Dictation | Record a short passage with local speech recognition, review it, and copy it for pasting into another app. |
 | Desktop controls | Change dark mode, text size, volume and Wi-Fi state with a preview and undo. Open installed apps. Check sound output, Wi-Fi status and free disk space. |
 | Explain copied text | Ask for a plain-language explanation of copied text from the assistant card. It uses a loopback model endpoint and has no desktop tool access. |
+| Active window | Request an explanation of accessible text in the active window through the local model. |
+| Semantic search | Rank text files in a chosen folder with a separately configured local embedding server. |
+| Recovery and onboarding | Snapshot and restore Sunay configuration. Preview edition and app choices in guided terminal setup. |
 | Local AI | llama.cpp user service with memory-tiered Qwen 3.5 models. OpenAI-compatible and Ollama-compatible local endpoints. Pinned engine and model revisions, with checksum verification for Qwen and Whisper downloads. |
 | Privacy | Local GTK dashboard for recent microphone and assistant activity, with per-account AI pause and resume. Detailed logs are opt-in. |
 | Everyday apps | Thunderbird on Standard, Geary on Lite. Notepad Next, Firewall Settings, Git and GitHub CLI on both. |

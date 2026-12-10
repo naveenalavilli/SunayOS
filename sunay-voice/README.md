@@ -92,7 +92,16 @@ The card also has a text box, so typing works as well as talking.
 
 Select **Dictate** or run `sunay-voice dictate` to record a short passage. Review the result and select **Copy transcript**, then paste it into your app. Dictation uses local speech recognition, skips the language model and desktop tools, and keeps transcript text out of the action log.
 
-Copy an error or passage and click **Explain copied text** in the card to get a plain-language explanation. The assistant sends up to 3,000 characters to a loopback model endpoint. The request has no desktop tools, and the clipboard contents and explanation are omitted from the action history. Focused-window capture is still planned.
+Copy an error or passage and click **Explain copied text** for a plain-language explanation. Alternatively, run `sunay-voice explain-window` and focus the target window within three seconds to explain its AT-SPI text. The window reader skips editable and password fields. Explanations use a loopback model endpoint and have no desktop tools.
+
+To search a folder of text documents, run a local OpenAI-compatible embedding server and specify its endpoint and model:
+
+```sh
+sunay-voice search ~/Documents "travel arrangements" \
+  --endpoint http://127.0.0.1:8081/v1/embeddings --model YOUR_EMBEDDING_MODEL
+```
+
+Search ranks excerpts from up to 128 visible Markdown, reStructuredText, and text files. It prints paths and keeps no persistent index.
 
 Settings: `~/.config/sunay-voice/config.toml` overrides [`sunay_voice/default.toml`](sunay_voice/default.toml). For example, to use Ollama instead of the built-in engine:
 

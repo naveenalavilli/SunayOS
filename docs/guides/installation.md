@@ -30,6 +30,8 @@ bash desktop/setup.sh standard
 
 Use `lite` in place of `standard` on Xubuntu. For Nabsun, official VS Code, and hardware-specific options, see the [desktop setup reference](../../desktop/README.md).
 
+For interactive setup, run `bash desktop/welcome.sh`. It asks about the edition and app bundle, shows the installation plan, and waits for approval.
+
 ## Check the first run
 
 Run `sunay-voice doctor` after setup and try the configured talk shortcut. If the shell cannot find the command immediately after installation, use the full executable path printed by setup. Check [troubleshooting](../operations/troubleshooting.md) if an endpoint, microphone, or shortcut fails.

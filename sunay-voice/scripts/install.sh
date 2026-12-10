@@ -52,7 +52,7 @@ if (( DO_APT )); then
   say "Installing system packages (needs your password)"
   sudo apt-get update
   sudo apt-get install -y build-essential cmake git curl ca-certificates libcurl4-openssl-dev \
-    python3 python3-venv python3-gi gir1.2-gtk-3.0 \
+    python3 python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 \
     alsa-utils wireplumber network-manager libglib2.0-bin
 fi
 
