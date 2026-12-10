@@ -170,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("daemon", help="run the assistant in the background (with its window)")
     sub.add_parser("talk", help="start/stop listening (bind this to a key)")
+    sub.add_parser("dictate", help="transcribe speech for review and copying")
     p = sub.add_parser("type", help="send a typed request to the running assistant")
     p.add_argument("text", nargs="+")
     sub.add_parser("undo", help="undo the last change")
@@ -214,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "coding":
         from .coding import run_cli
         return run_cli(args)
-    if args.cmd in {"daemon", "gateway", "talk", "type", "listen", "try", "eval"} and disabled():
+    if args.cmd in {"daemon", "gateway", "talk", "dictate", "type", "listen", "try", "eval"} and disabled():
         if args.cmd in {"daemon", "gateway"}:
             return 0
         print("Sunay AI is disabled. Run sunay-voice ai on to enable it.")
@@ -227,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "talk":
         return cmd_client("talk")
+    if args.cmd == "dictate":
+        return cmd_client("dictate")
     if args.cmd == "type":
         return cmd_client("type " + " ".join(args.text))
     if args.cmd == "undo":

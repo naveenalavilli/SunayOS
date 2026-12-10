@@ -28,7 +28,8 @@ CSS = b"""
 
 class Card(Gtk.Window):
     def __init__(self, on_text: Callable[[str], None], on_talk: Callable[[], None],
-                 on_undo: Callable[[], None], on_explain: Callable[[str], None] | None = None):
+                 on_undo: Callable[[], None], on_explain: Callable[[str], None] | None = None,
+                 on_dictate: Callable[[], None] | None = None):
         super().__init__(title="Sunay")
         self.set_default_size(420, -1)
         self.set_keep_above(True)
@@ -64,10 +65,12 @@ class Card(Gtk.Window):
         self.yes.get_style_context().add_class("suggested-action")
         self.no = Gtk.Button(label="No")
         self.undo = Gtk.Button(label="Undo")
+        self.copy = Gtk.Button(label="Copy transcript")
         self.yes.connect("clicked", lambda *_: self._answer_with(True))
         self.no.connect("clicked", lambda *_: self._answer_with(False))
         self.undo.connect("clicked", lambda *_: self._on_undo())
-        for b in (self.no, self.yes, self.undo):
+        self.copy.connect("clicked", self._copy_transcript)
+        for b in (self.no, self.yes, self.undo, self.copy):
             self.buttons.pack_end(b, False, False, 0)
         box.pack_start(self.buttons, False, False, 0)
 
@@ -78,6 +81,10 @@ class Card(Gtk.Window):
         talk.connect("clicked", lambda *_: self._on_talk())
         typing.pack_start(self.entry, True, True, 0)
         typing.pack_start(talk, False, False, 0)
+        if on_dictate is not None:
+            dictate = Gtk.Button(label="Dictate")
+            dictate.connect("clicked", lambda *_: on_dictate())
+            typing.pack_start(dictate, False, False, 0)
         box.pack_start(typing, False, False, 0)
         if on_explain is not None:
             explain = Gtk.Button(label="Explain copied text")
@@ -106,6 +113,23 @@ class Card(Gtk.Window):
         self.yes.set_visible(yes_no)
         self.no.set_visible(yes_no)
         self.undo.set_visible(undo)
+        self.copy.hide()
+
+    def _copy_transcript(self, *_):
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(self.heard.get_text(), -1)
+        self.status.set_text("Copied. Paste the transcript into your app.")
+
+    def show_dictation(self, text: str):
+        def update():
+            self._cancel_hide()
+            self.status.set_text("Review your transcript")
+            self.heard.set_text(text)
+            self.warning.hide()
+            self.level.hide()
+            self._buttons(False, False)
+            self.copy.show()
+            self.present()
+        GLib.idle_add(update)
 
     def _answer_with(self, value: bool):
         self._answer = value

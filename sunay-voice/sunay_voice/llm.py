@@ -9,7 +9,7 @@ import re
 import urllib.request
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urlsplit
+from .local_http import loopback_opener
 
 SYSTEM_PROMPT = """You are Sunay, the settings helper built into Sunay OS, a Linux desktop. People talk to you by voice, \
 so their words may be misheard or casual.
@@ -24,11 +24,6 @@ reply in one short, friendly sentence saying what you can help with (dark mode, 
 
 class LLMError(RuntimeError):
     pass
-
-
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
 
 
 MAX_EXPLANATION_CHARS = 3000
@@ -58,14 +53,10 @@ class LLM:
     def _post(self, path: str, body: dict[str, Any], *, local_only: bool = False) -> dict[str, Any]:
         open_url = urllib.request.urlopen
         if local_only:
-            endpoint = urlsplit(self.base_url)
-            if (endpoint.scheme not in {"http", "https"}
-                    or endpoint.hostname not in {"127.0.0.1", "::1"}
-                    or endpoint.username is not None):
-                raise LLMError("Clipboard explanations require a local model on 127.0.0.1 or ::1.")
-            open_url = urllib.request.build_opener(
-                urllib.request.ProxyHandler({}), _NoRedirects()
-            ).open
+            try:
+                open_url = loopback_opener(self.base_url)
+            except ValueError as exc:
+                raise LLMError("Clipboard explanations require a local model on 127.0.0.1 or ::1.") from exc
         req = urllib.request.Request(self.base_url + path, data=json.dumps(body).encode(), method="POST",
                                      headers={"Content-Type": "application/json"})
         if self.api_key and not local_only:

@@ -76,6 +76,7 @@ Re-running setup restarts the inference services when a systemd user session is 
 | Command | What it does |
 |---|---|
 | `sunay-voice talk` | start/stop listening (this is what Ctrl+Alt+V runs) |
+| `sunay-voice dictate` | record a short passage and preview it for copying |
 | `sunay-voice type make the text bigger` | send a typed request to the running assistant |
 | `sunay-voice undo` | undo the last change |
 | `sunay-voice history` / `history --log` | what can be undone / the full action log |
@@ -88,6 +89,8 @@ Re-running setup restarts the inference services when a systemd user session is 
 | `sunay-voice shortcut --binding '<Super>space'` | choose another talk key |
 
 The card also has a text box, so typing works as well as talking.
+
+Select **Dictate** or run `sunay-voice dictate` to record a short passage. Review the result and select **Copy transcript**, then paste it into your app. Dictation uses local speech recognition, skips the language model and desktop tools, and keeps transcript text out of the action log.
 
 Copy an error or passage and click **Explain copied text** in the card to get a plain-language explanation. The assistant sends up to 3,000 characters to a loopback model endpoint. The request has no desktop tools, and the clipboard contents and explanation are omitted from the action history. Focused-window capture is still planned.
 

@@ -26,6 +26,8 @@ The Standard and Lite development ISOs passed checksum, BIOS and UEFI boot catal
 - [x] Install the Nabsun package and verify default HTTP and HTTPS associations in [Ubuntu CI](https://github.com/naveenalavilli/SunayOS/actions/runs/48430072862).
 - [ ] Verify Nabsun launches and opens links on GNOME and Xfce, and uses the shared Sunay model.
 - [ ] Test voice and settings on GNOME Wayland and Xfce. Then verify wake word, hold-to-talk, and dictation.
+- [x] Add local dictation with transcript preview and an explicit copy action.
+- [ ] Verify dictation with a real microphone and paste into apps on GNOME and Xfce.
 - [ ] Verify credential storage, provider routing, cloud consent and auditing, and LAN model sharing.
 - [ ] Verify screen explanation, semantic search, personal memory, and safeguards for untrusted content.
 - [x] Add explicit clipboard explanations with local-only transport and no desktop tool access.

@@ -46,16 +46,24 @@ class Daemon:
         self.busy = threading.Lock()
         self.recording = False
         self.card = Card(on_text=self.handle_text_async, on_talk=self.talk,
-                         on_undo=self.undo_async, on_explain=self.explain_async)
+                         on_undo=self.undo_async, on_explain=self.explain_async,
+                         on_dictate=self.dictate)
 
     # ---------- entry points (any thread) ----------
     def talk(self) -> str:
+        return self._start_recording(dictation=False)
+
+    def dictate(self) -> str:
+        return self._start_recording(dictation=True)
+
+    def _start_recording(self, *, dictation: bool) -> str:
         if self.recording:
             self.recorder.stop()
             return "stopping"
         if self.busy.locked():
             return "busy"
-        threading.Thread(target=self._listen_and_act, daemon=True).start()
+        threading.Thread(target=self._listen_and_act, kwargs={"dictation": dictation},
+                         daemon=True).start()
         return "listening"
 
     def handle_text_async(self, text: str) -> None:
@@ -83,14 +91,14 @@ class Daemon:
             self.busy.release()
 
     # ---------- workers ----------
-    def _listen_and_act(self) -> None:
+    def _listen_and_act(self, *, dictation: bool = False) -> None:
         if not self.busy.acquire(blocking=False):
             return
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 wav = Path(tmp) / "speech.wav"
                 self.recording = True
-                self.card.show_status("Listening…", listening=True)
+                self.card.show_status("Dictating…" if dictation else "Listening…", listening=True)
                 try:
                     self.assistant.history.log("microphone_started")
                     heard_something = self.recorder.record(wav, on_level=self.card.show_level)
@@ -102,12 +110,18 @@ class Daemon:
                     return
                 self.card.show_status("Working it out…")
                 try:
-                    text = self.stt.transcribe(wav)
+                    text = self.stt.transcribe(wav, local_only=dictation)
                 except STTError as exc:
-                    self.assistant.history.log("error", stage="stt", error=str(exc))
-                    self.card.show_result("Speech recognition isn't running.", False, self.hide_after)
+                    self.assistant.history.log("error", stage="stt")
+                    self.card.show_result(str(exc) if dictation else "Speech recognition isn't running.",
+                                          False, self.hide_after)
                     return
-            self._act(text)
+            if dictation and text:
+                self.card.show_dictation(text)
+            elif not dictation:
+                self._act(text)
+            else:
+                self.card.show_result("I couldn't transcribe that.", False, self.hide_after)
         except Exception:
             self._show_worker_error()
         finally:
@@ -171,6 +185,8 @@ class Daemon:
             return "stopping"
         if cmd == "talk":
             return self.talk()
+        if cmd == "dictate":
+            return self.dictate()
         if cmd == "type" and rest:
             self.handle_text_async(rest)
             return "ok"

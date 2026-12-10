@@ -12,7 +12,7 @@ from sunay_voice.audio import rms
 from sunay_voice.evaluate import matches, run_eval
 from sunay_voice.gateway import Gateway, make_handler
 from sunay_voice.llm import LLM, LLMError, MAX_EXPLANATION_CHARS
-from sunay_voice.stt import Transcriber, clean
+from sunay_voice.stt import STTError, Transcriber, clean
 
 
 def fake_openai_reply(body):
@@ -109,6 +109,13 @@ def test_whisper_server_client(server, tmp_path):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\0\0" * 1600)
     t = Transcriber({"mode": "server", "server_url": server + "/inference"})
     assert t.transcribe(wav) == "Turn on dark mode."
+    assert t.transcribe(wav, local_only=True) == "Turn on dark mode."
+
+
+def test_dictation_blocks_nonlocal_speech_endpoint(tmp_path):
+    transcriber = Transcriber({"server_url": "https://example.invalid/inference"})
+    with pytest.raises(STTError, match="requires local speech recognition"):
+        transcriber.transcribe(tmp_path / "never-read.wav", local_only=True)
 
 
 def test_clean_drops_whisper_noise_markers():

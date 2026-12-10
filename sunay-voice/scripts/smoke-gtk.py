@@ -66,6 +66,18 @@ clipboard.set_text("Example error from another app", -1)
 GLib.idle_add(button.clicked)
 Gtk.main()
 assert clipboard_text == ["Example error from another app"]
+card.show_dictation("Example dictated text")
+
+def copy_dictation():
+    assert card.copy.get_visible()
+    card.copy.clicked()
+    Gtk.main_quit()
+    return GLib.SOURCE_REMOVE
+
+
+GLib.idle_add(copy_dictation)
+Gtk.main()
+assert clipboard.wait_for_text() == "Example dictated text"
 card.destroy()
 
 def inspect_connections():
