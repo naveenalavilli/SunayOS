@@ -33,7 +33,7 @@ The Standard and Lite development ISOs passed checksum, BIOS and UEFI boot catal
 - [ ] Verify snapshot rollback, recovery startup, guided setup, and migration.
 - [ ] Verify mail, editor, notepad, and developer integrations on the applicable editions.
 - [x] Add Claude Code and Codex CLI status, native sign-in launch, and interactive project sessions.
-- [x] Add explicit per-user Claude Code and Codex CLI installation from Coding Connections.
+- [x] Add per-user Claude Code and Codex CLI installation from Coding Connections. [Ubuntu CI](https://github.com/naveenalavilli/SunayOS/actions/runs/48472176849) installed both packages and ran their version commands.
 - [ ] Verify provider sign-in and terminal launch on both editions with real accounts.
 - [ ] Verify Mac drivers, standard desktop devices, and in-place upgrades.
 - [x] Verify the [release dry run](https://github.com/naveenalavilli/SunayOS/actions/runs/48430991517), including GTK startup, setup and ISO fixture tests, Nabsun installation, and checksummed release assets.
