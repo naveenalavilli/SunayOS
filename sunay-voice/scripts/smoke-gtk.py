@@ -79,4 +79,4 @@ def inspect_connections():
 
 GLib.timeout_add(100, inspect_connections)
 assert show_connections() == 0
-assert {"Sign in", "Open project", "Refresh sign-in status"} <= observed
+assert {"Install", "Sign in", "Open project", "Refresh sign-in status"} <= observed

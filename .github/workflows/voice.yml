@@ -4,6 +4,7 @@ on:
   push:
   pull_request:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,3 +37,20 @@ jobs:
           sudo apt-get install -y python3-gi gir1.2-gtk-3.0 xvfb xauth
       - name: Open and close the privacy dashboard under GTK
         run: timeout 20s xvfb-run -a /usr/bin/python3 scripts/smoke-gtk.py
+
+  coding-install:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install and verify both coding CLIs without signing in
+        working-directory: sunay-voice
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/coding-data"
+          python3 -m sunay_voice coding install claude
+          python3 -m sunay_voice coding install codex
+          "$XDG_DATA_HOME/sunay-voice/coding-tools/bin/claude" --version
+          "$XDG_DATA_HOME/sunay-voice/coding-tools/bin/codex" --version

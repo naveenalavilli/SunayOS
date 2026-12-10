@@ -11,11 +11,27 @@ PROVIDERS = {
     "claude": ("Claude Code", ("auth", "status"), ("auth", "login"), ("--resume",)),
     "codex": ("Codex CLI", ("login", "status"), ("login",), ("resume",)),
 }
+PACKAGES = {"claude": "@anthropic-ai/claude-code", "codex": "@openai/codex"}
+
+
+def install_prefix() -> Path:
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") \
+        / "sunay-voice" / "coding-tools"
+
+
+def install_command(provider: str) -> tuple[list[str], Path]:
+    npm = shutil.which("npm")
+    if npm is None:
+        raise ValueError("Install Node.js 22 or newer and npm, then try again.")
+    return [
+        npm, "install", "--global", "--prefix", str(install_prefix()),
+        "--engine-strict", "--registry=https://registry.npmjs.org", PACKAGES[provider],
+    ], Path.home()
 
 
 def executable(provider: str) -> str | None:
     path = shutil.which(provider, path=os.pathsep.join(
-        [str(Path.home() / ".local/bin"), os.environ.get("PATH", "")]
+        [str(install_prefix() / "bin"), str(Path.home() / ".local/bin"), os.environ.get("PATH", "")]
     ))
     return str(Path(path).absolute()) if path else None
 
@@ -37,6 +53,8 @@ def connection_status(provider: str) -> str:
 
 def session_command(provider: str, action: str, folder: str | None = None,
                     session: str | None = None) -> tuple[list[str], Path]:
+    if action == "install":
+        return install_command(provider)
     name, _, login, resume = PROVIDERS[provider]
     path = executable(provider)
     if path is None:

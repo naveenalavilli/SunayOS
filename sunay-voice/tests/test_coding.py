@@ -50,3 +50,15 @@ def test_xfce_terminal_keeps_folder_and_arguments_separate(tmp_path, monkeypatch
         "/test/xfce4-terminal", f"--working-directory={tmp_path}", "--execute",
         "/test/claude", "auth", "login",
     ]
+
+
+def test_install_selects_official_package_and_separate_user_prefix(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setattr(coding.shutil, "which", lambda name: f"/test/{name}")
+    for provider, package in (("claude", "@anthropic-ai/claude-code"),
+                              ("codex", "@openai/codex")):
+        command, folder = coding.session_command(provider, "install")
+        assert command == ["/test/npm", "install", "--global", "--prefix",
+                           str(tmp_path / "sunay-voice/coding-tools"),
+                           "--engine-strict", "--registry=https://registry.npmjs.org", package]
+        assert folder == coding.Path.home()

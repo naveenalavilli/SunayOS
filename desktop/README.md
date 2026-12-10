@@ -28,10 +28,11 @@ Pass `--vscode-deb /path/to/code.deb` to install the official Microsoft VS Code 
 
 ### Coding connections
 
-Install [Claude Code](https://code.claude.com/docs/en/setup) or [Codex CLI](https://developers.openai.com/codex/cli) from its official source. Run `sunay-voice coding` to open the connection window, check sign-in status, or open the provider's interactive terminal in a project folder. Sign-in and session permissions are handled by the provider CLI.
+Run `sunay-voice coding` and select **Install** for Claude Code or Codex CLI. This requires Node.js 22 or newer and npm, and installs the provider's npm package into Sunay's per-user data directory. You can also install [Claude Code](https://code.claude.com/docs/en/setup) or [Codex CLI](https://developers.openai.com/codex/cli) separately. The connection window can start native sign-in, check sign-in status, and open an interactive terminal in a project folder. The provider CLI handles credentials and session permissions.
 
 ```sh
 sunay-voice coding status
+sunay-voice coding install codex
 sunay-voice coding connect claude
 sunay-voice coding connect codex
 sunay-voice coding open codex /path/to/project

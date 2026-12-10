@@ -45,7 +45,10 @@ def show_connections() -> int:
             command, directory = session_command(provider, action, selected)
             subprocess.Popen(terminal_command(command, directory), cwd=directory,
                              start_new_session=True)
-            feedback.set_text(f"Opened {name}. Refresh status after signing in.")
+            if action == "install":
+                feedback.set_text(f"Installing {name} in the terminal. Refresh status when it finishes.")
+            else:
+                feedback.set_text(f"Opened {name}. Refresh status after signing in.")
         except (OSError, ValueError) as exc:
             feedback.set_text(str(exc))
 
@@ -54,7 +57,7 @@ def show_connections() -> int:
         status = Gtk.Label(label=name, xalign=0, wrap=True)
         statuses[provider] = status
         row.pack_start(status, True, True, 0)
-        for action, caption in (("connect", "Sign in"), ("open", "Open project")):
+        for action, caption in (("install", "Install"), ("connect", "Sign in"), ("open", "Open project")):
             button = Gtk.Button(label=caption)
             button.connect("clicked", open_terminal, provider, action)
             row.pack_start(button, False, False, 0)

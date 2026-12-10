@@ -184,6 +184,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("provider", choices=("claude", "codex"), nargs="?")
     p = coding_actions.add_parser("connect")
     p.add_argument("provider", choices=("claude", "codex"))
+    p = coding_actions.add_parser("install")
+    p.add_argument("provider", choices=("claude", "codex"))
     p = coding_actions.add_parser("open")
     p.add_argument("provider", choices=("claude", "codex"))
     p.add_argument("folder", nargs="?", default=".")
