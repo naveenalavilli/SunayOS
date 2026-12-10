@@ -1,5 +1,7 @@
 # Sunay OS: plan v1
 
+This document describes the product design and roadmap. For current setup instructions and release status, start at the [documentation hub](README.md).
+
 Dec 9, 2026 · Naveen
 
 > Build status: the first prototype is in [`sunay-voice/`](../sunay-voice/). Decisions made while building it: the assistant card uses GTK 3 (not GTK 4) so the Xfce Lite edition shares libraries already in memory on 4 GB machines; listening starts on a key press and stops by itself on silence (true hold-to-talk later); opening an app runs without asking.

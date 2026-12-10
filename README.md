@@ -6,7 +6,7 @@ Sunay OS is an Ubuntu 26.04-based Linux desktop in development, with offline voi
 
 ## Plan and requirements
 
-See the [feature overview](FEATURES.md) for what's available and planned, the [product plan](docs/PLAN.md) for requirements, and the [release checklist](docs/RELEASE-COVERAGE.md) for validation status.
+Start with the [documentation hub](docs/README.md) for installation, development, troubleshooting, and releases. See the [feature overview](FEATURES.md) for what's available and planned, and the [release checklist](docs/RELEASE-COVERAGE.md) for validation status.
 
 ## What's here
 
