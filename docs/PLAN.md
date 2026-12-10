@@ -2,8 +2,6 @@
 
 Dec 9, 2026 · Naveen
 
-> Exported from the living plan doc on 2026-12-09: https://claude.ai/artifact/KhVtLKxB1qcFx7TLQHk4xd. That doc is where the plan is discussed and edited; this copy is updated in the repo when the plan changes.
->
 > Build status: the first prototype is in [`sunay-voice/`](../sunay-voice/). Decisions made while building it: the assistant card uses GTK 3 (not GTK 4) so the Xfce Lite edition shares libraries already in memory on 4 GB machines; listening starts on a key press and stops by itself on silence (true hold-to-talk later); opening an app runs without asking.
 
 Sunay OS is a voice-first, AI-native edition of Ubuntu 26.04 LTS for everyday, non-technical people. A small AI model runs on the computer itself, so it works offline and privately; a cloud model is optional. The first step is a six-week prototype: hold a key, speak a request like "make the text bigger", approve it, and it happens.
