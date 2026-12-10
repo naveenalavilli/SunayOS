@@ -178,6 +178,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("privacy", help="open the local privacy dashboard")
     p = sub.add_parser("ai", help="enable, disable, or check Sunay AI")
     p.add_argument("action", choices=("on", "off", "status"))
+    coding = sub.add_parser("coding", help="connect to Claude Code or Codex CLI")
+    coding_actions = coding.add_subparsers(dest="coding_action")
+    p = coding_actions.add_parser("status")
+    p.add_argument("provider", choices=("claude", "codex"), nargs="?")
+    p = coding_actions.add_parser("connect")
+    p.add_argument("provider", choices=("claude", "codex"))
+    p = coding_actions.add_parser("open")
+    p.add_argument("provider", choices=("claude", "codex"))
+    p.add_argument("folder", nargs="?", default=".")
+    p.add_argument("--resume", metavar="SESSION_ID")
     p = sub.add_parser("try", help="type requests in the terminal (no window, no microphone)")
     p.add_argument("text", nargs="*")
     p.add_argument("--speak", action="store_true", help="also speak the answer with Piper")
@@ -199,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "ai":
         return set_power(args.action)
+    if args.cmd == "coding":
+        from .coding import run_cli
+        return run_cli(args)
     if args.cmd in {"daemon", "gateway", "talk", "type", "listen", "try", "eval"} and disabled():
         if args.cmd in {"daemon", "gateway"}:
             return 0

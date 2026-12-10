@@ -10,6 +10,7 @@ from gi.repository import Gdk, GLib, Gtk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sunay_voice.config import load
+from sunay_voice.coding_ui import show_connections
 from sunay_voice.privacy import show_dashboard
 from sunay_voice.ui import Card
 
@@ -66,3 +67,16 @@ GLib.idle_add(button.clicked)
 Gtk.main()
 assert clipboard_text == ["Example error from another app"]
 card.destroy()
+
+def inspect_connections():
+    for window in Gtk.Window.list_toplevels():
+        if window.get_title() == "Sunay Coding Connections" and window.get_visible():
+            observed.update(labels(window))
+            window.destroy()
+            return GLib.SOURCE_REMOVE
+    return GLib.SOURCE_CONTINUE
+
+
+GLib.timeout_add(100, inspect_connections)
+assert show_connections() == 0
+assert {"Sign in", "Open project", "Refresh sign-in status"} <= observed

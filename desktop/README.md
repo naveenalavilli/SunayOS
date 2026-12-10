@@ -25,3 +25,17 @@ Both editions use Ubuntu packages for Git, GitHub CLI and the firewall settings 
 The developer bundle adds Wireshark, Nmap, mitmproxy, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis command-line clients, Bruno, and DBeaver Community. Standard also adds GNOME Boxes and virt-manager. Database servers are still pending. New Wireshark installs keep capture restricted to administrators.
 
 Pass `--vscode-deb /path/to/code.deb` to install the official Microsoft VS Code package downloaded from Microsoft. The **Build Nabsun for Sunay** workflow builds an amd64 Debian package from a pinned Nabsun revision. Pass that artifact to setup with `--nabsun-deb /path/to/nabsun.deb` to install it and set it as the current user's default browser. The build uses the Sunay Ollama-compatible endpoint at `http://127.0.0.1:11434` and defaults to Qwen 3.5 for new profiles. Existing Nabsun profiles keep their saved settings.
+
+### Coding connections
+
+Install [Claude Code](https://code.claude.com/docs/en/setup) or [Codex CLI](https://developers.openai.com/codex/cli) from its official source. Run `sunay-voice coding` to open the connection window, check sign-in status, or open the provider's interactive terminal in a project folder. Sign-in and session permissions are handled by the provider CLI.
+
+```sh
+sunay-voice coding status
+sunay-voice coding connect claude
+sunay-voice coding connect codex
+sunay-voice coding open codex /path/to/project
+sunay-voice coding open claude /path/to/project --resume SESSION_ID
+```
+
+Choose a project folder you trust. Each CLI follows its own settings, permissions, and account plan. Sunay opens the terminal session without transferring clipboard contents, project files, or prompts.

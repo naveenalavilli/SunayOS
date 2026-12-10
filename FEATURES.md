@@ -14,6 +14,7 @@ Sunay OS is an Ubuntu-based desktop with offline voice controls and a shared loc
 | Everyday apps | Thunderbird on Standard, Geary on Lite. Notepad Next, Firewall Settings, Git and GitHub CLI on both. |
 | Browser | Nabsun amd64 Debian package. Ubuntu CI verified package installation and default HTTP/HTTPS registration. New profiles target the shared local model. |
 | Editors | VSCodium on Standard and in the Lite developer bundle. Setup accepts Microsoft's official VS Code Debian package. |
+| Coding connections | GTK and terminal shortcuts to sign in to Claude Code or Codex CLI, check sign-in status, and open interactive sessions in a selected project. |
 | Developer bundle | Wireshark, Nmap, mitmproxy, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver Community and Bruno. Standard also offers GNOME Boxes and virt-manager. |
 | MacBook Air | Setup detects MacBookAir6,1 and MacBookAir6,2 and selects fan control and the Broadcom Wi-Fi driver where applicable. FaceTime HD camera detection is included. |
 

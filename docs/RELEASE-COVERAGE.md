@@ -11,7 +11,7 @@ For user-visible changes, update [FEATURES.md](../FEATURES.md) and the [product 
 | Shared AI | llama.cpp user service, hardware-tiered Qwen 3.5 installer, OpenAI-compatible inference and Ollama-compatible gateway. Engine and model revisions are pinned, and Qwen and Whisper downloads are verified against SHA-256 digests. | Full installation test on Ubuntu and Xubuntu, Gemma 4 selection, Claude/OpenAI/Gemini/OpenRouter routing and consent, system-keyring accounts UI, LAN model setup, and app-by-app shared inference validation. |
 | Assistant and safety | Setting previews and undo, app launching, basic read-only diagnostics, metadata activity log, local privacy window. | Full action policy for browser, file and email content, snapshots and rollback, start without AI, inspectable local memory, screen awareness, semantic file search, cloud transfer and app attribution, and voice-guided setup and migration. |
 | Desktop apps | Nabsun amd64 Debian package installs and registers as the default HTTP/HTTPS handler on the Ubuntu CI runner. Thunderbird or Geary, Notepad Next, Firewall Settings, Git and GitHub CLI. | Verify Nabsun launches and opens links on GNOME and Xfce, and uses shared inference. Implement voice reading and approved replies in email. Validate app launches in both editions. |
-| Editor and coding | VSCodium selection and official VS Code local package installer. | One-click VS Code, Claude Code and Codex installs, editor connection to shared inference, and local coding-agent integration. |
+| Editor and coding | VSCodium selection, official VS Code local package installer, interactive Claude Code and Codex CLI connection and project launch. | One-click VS Code, Claude Code and Codex installs, live account verification, approved coding-task handoff, editor connection to shared inference, and local coding-agent integration. |
 | Developer and security | Wireshark, mitmproxy, Nmap, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver, Bruno, and Standard VM tools. | HTTP Toolkit, ZAP, mise, PostgreSQL and Redis servers, chezmoi, terminal integration, and package and launch checks. |
 
 The Standard and Lite development ISOs passed checksum, BIOS and UEFI boot catalog, and embedded setup checks. Live boot, installation, and production release images remain pending.
@@ -32,6 +32,8 @@ The Standard and Lite development ISOs passed checksum, BIOS and UEFI boot catal
 - [ ] Verify the clipboard explanation flow on GNOME and Xfce, then implement and verify focused-window capture.
 - [ ] Verify snapshot rollback, recovery startup, guided setup, and migration.
 - [ ] Verify mail, editor, notepad, and developer integrations on the applicable editions.
+- [x] Add Claude Code and Codex CLI status, native sign-in launch, and interactive project sessions.
+- [ ] Verify provider sign-in and terminal launch on both editions with real accounts.
 - [ ] Verify Mac drivers, standard desktop devices, and in-place upgrades.
 - [x] Verify the [release dry run](https://github.com/naveenalavilli/SunayOS/actions/runs/48430991517), including GTK startup, setup and ISO fixture tests, Nabsun installation, and checksummed release assets.
 - [x] Validate the [first version-tagged draft](https://github.com/naveenalavilli/SunayOS/actions/runs/48431984410) and download and verify the attached release assets.
