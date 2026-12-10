@@ -14,7 +14,7 @@ For user-visible changes, update [FEATURES.md](../FEATURES.md) and the [product 
 | Editor and coding | VSCodium selection and official VS Code local package installer. | One-click VS Code, Claude Code and Codex installs, editor connection to shared inference, and local coding-agent integration. |
 | Developer and security | Wireshark, mitmproxy, Nmap, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver, Bruno, and Standard VM tools. | HTTP Toolkit, ZAP, mise, PostgreSQL and Redis servers, chezmoi, terminal integration, and package and launch checks. |
 
-The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot catalog, and embedded setup dry run have been verified. Boot and installation testing, the Standard ISO, and release images remain pending.
+The Standard and Lite development ISOs passed checksum, BIOS and UEFI boot catalog, and embedded setup checks. Live boot, installation, and production release images remain pending.
 
 ## Implementation checkpoints
 
@@ -36,4 +36,5 @@ The Lite development ISO has been assembled and its checksum, BIOS and UEFI boot
 - [x] Verify the [release dry run](https://github.com/naveenalavilli/SunayOS/actions/runs/48430991517), including GTK startup, setup and ISO fixture tests, Nabsun installation, and checksummed release assets.
 - [x] Validate the [first version-tagged draft](https://github.com/naveenalavilli/SunayOS/actions/runs/48431984410) and download and verify the attached release assets.
 - [x] Publish the verified Lite development ISO as three parts in the [preview release](https://github.com/naveenalavilli/SunayOS/releases/tag/v0.1.0-preview.1), with join and install instructions on the [product site](https://naveenalavilli.github.io/SunayOS/#get-started).
+- [x] Assemble Standard development media from Ubuntu 26.04.1 amd64 and verify the checksum, BIOS and UEFI entries, and embedded Standard setup plan.
 - [ ] Build both release images and test boot, installation, and first run before publishing.

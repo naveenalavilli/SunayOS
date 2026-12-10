@@ -14,14 +14,14 @@ See the [feature overview](FEATURES.md) for what's available and planned, the [p
 |---|---|---|
 | [`sunay-voice/`](sunay-voice/) | First prototype: press a key, speak, approve, and a setting changes. Offline (whisper.cpp, Qwen 3.5 on llama.cpp, Piper), with undo. Runs on stock Ubuntu / Xubuntu. | v0.1, needs real-hardware testing |
 | [`desktop/`](desktop/) | Standard and Lite desktop setup, app bundles, and Mac support. | Needs Linux desktop validation |
-| [`iso/`](iso/) | Development media tooling. | Lite ISO built, boot testing pending |
+| [`iso/`](iso/) | Development media tooling. | Standard and Lite images built, live boot testing pending |
 | [`website/`](website/) | Static product site. | Published on GitHub Pages |
 
 Start with the [desktop setup guide](desktop/README.md) for the app bundle and assistant, or the [voice assistant guide](sunay-voice/README.md) for the standalone prototype.
 
 ## Development and testing
 
-Start testing on a stock Ubuntu or Xubuntu desktop. CI checks installer syntax, builds and installs the Python wheel, runs the prototype tests, and exercises ISO assembly with a small fixture. The Lite development ISO has passed checksum and boot catalog checks. Live boot and installation testing are pending. See the [ISO guide](iso/README.md) for how to build development media.
+Start testing on a stock Ubuntu or Xubuntu desktop. CI checks installer syntax, builds and installs the Python wheel, runs the prototype tests, and exercises ISO assembly with a small fixture. Both development ISOs have passed checksum and boot catalog checks. Live boot and installation testing are pending. See the [ISO guide](iso/README.md) for how to build development media.
 
 See the [release guide](docs/RELEASING.md) for dry runs, release assets, and version-tagged draft releases.
 

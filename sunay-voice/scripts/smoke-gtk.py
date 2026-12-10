@@ -5,7 +5,7 @@ from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+from gi.repository import Gdk, GLib, Gtk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -20,6 +20,17 @@ def labels(widget):
     if isinstance(widget, Gtk.Container):
         for child in widget.get_children():
             yield from labels(child)
+
+
+def find_button(widget, label):
+    if isinstance(widget, Gtk.Button) and widget.get_label() == label:
+        return widget
+    if isinstance(widget, Gtk.Container):
+        for child in widget.get_children():
+            button = find_button(child, label)
+            if button is not None:
+                return button
+    return None
 
 
 observed = set()
@@ -39,7 +50,19 @@ assert show_dashboard(load()) == 0
 assert "Pause AI" in observed
 assert "Refresh recent activity" in observed
 
+clipboard_text = []
+
+def receive_excerpt(text):
+    clipboard_text.append(text)
+    Gtk.main_quit()
+
 card = Card(on_text=lambda text: None, on_talk=lambda: None,
-            on_undo=lambda: None, on_explain=lambda text: None)
-assert "Explain copied text" in set(labels(card))
+            on_undo=lambda: None, on_explain=receive_excerpt)
+button = find_button(card, "Explain copied text")
+assert button is not None
+clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+clipboard.set_text("Example error from another app", -1)
+GLib.idle_add(button.clicked)
+Gtk.main()
+assert clipboard_text == ["Example error from another app"]
 card.destroy()

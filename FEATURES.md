@@ -17,11 +17,11 @@ Sunay OS is an Ubuntu-based desktop with offline voice controls and a shared loc
 | Developer bundle | Wireshark, Nmap, mitmproxy, Podman, Distrobox, zsh, fish, SQLite, PostgreSQL and Redis clients, DBeaver Community and Bruno. Standard also offers GNOME Boxes and virt-manager. |
 | MacBook Air | Setup detects MacBookAir6,1 and MacBookAir6,2 and selects fan control and the Broadcom Wi-Fi driver where applicable. FaceTime HD camera detection is included. |
 
-## Lite development ISO
+## Development images
 
-The amd64 image uses the Xubuntu 26.04.1 LTS installer. It carries the desktop setup, developer bundle installer, Mac hardware setup and Sunay Voice installer under `/sunay`. After the base desktop is installed, mount the media and run `bash /path/to/mounted/media/sunay/setup.sh`. Setup downloads the selected apps, dependencies and models.
+The amd64 development images use the Ubuntu 26.04.1 LTS installer for Standard and Xubuntu 26.04.1 LTS for Lite. Both carry desktop setup, the developer bundle installer, Mac hardware setup and the Sunay Voice installer under `/sunay`. After installing the base desktop, mount the media and run `bash /path/to/mounted/media/sunay/setup.sh`. Setup downloads the selected apps, dependencies and models.
 
-The ISO passed SHA-256 verification, BIOS and UEFI catalog inspection, and a dry run of the embedded setup. Live boot and installation on the reference MacBook Air still need testing. See the [download and installation instructions](https://naveenalavilli.github.io/SunayOS/#get-started) or the [ISO build guide](iso/README.md).
+Both images passed SHA-256 verification, BIOS and UEFI catalog inspection, and a dry run of the embedded setup. Live boot and installation still need testing. Lite is available publicly with [download and installation instructions](https://naveenalavilli.github.io/SunayOS/#get-started). Standard can be reproduced using the [ISO build guide](iso/README.md).
 
 ## Planned and pending
 
